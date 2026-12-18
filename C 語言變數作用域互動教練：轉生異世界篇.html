@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 語言變數作用域互動教練：轉生異世界篇</title>
+<meta name="claude:search" content="An interactive C programming lesson on variable scope (global, local, static, shadowing) themed as an isekai fantasy world. Students step through code line by line and watch variables appear and vanish in colour-coded memory zones with portal and magic-circle effects, fix bugs in three practice missions, and spin a quiz wheel for exam practice. A light, colourful single-page teaching tool and code visualizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8FAFC; --card:#FFFFFF; --ink:#1E293B; --muted:#64748B; --line:#E2E8F0; --soft:#F1F5F9;
+  --g:#3B82F6; --m:#10B981; --f:#F97316; --sh:#8B5CF6; --red:#EF4444; --st:#F59E0B;
+  --g-bg:#EFF6FF; --m-bg:#ECFDF5; --f-bg:#FFF7ED; --sh-bg:#F5F3FF; --st-bg:#FFFBEB; --red-bg:#FEF2F2;
+  --font:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --radius:14px; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65}
+code,.mono{font-family:var(--mono);font-size:.92em}
+p code,li code,td code,.msg code,.fb code{background:var(--soft);border:1px solid var(--line);padding:0 5px;border-radius:5px}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* ===== Header ===== */
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top-inner{display:flex;align-items:center;gap:16px;padding:18px 0 14px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(135deg,var(--g) 0%,var(--sh) 55%,var(--st) 100%);color:#fff;box-shadow:var(--shadow)}
+.title h1{margin:0;font-size:22px;letter-spacing:.5px}
+.title p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.legend{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 10px;border-radius:999px;border:1.5px solid;background:#fff;font-weight:600}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* ===== Cheat sheet ===== */
+.cheat{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.cheat-toggle{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:14px 18px;font-size:16px;font-weight:700;color:var(--ink);text-align:left}
+.cheat-toggle .arrow{margin-left:auto;transition:transform .3s;color:var(--muted)}
+.cheat.open .cheat-toggle .arrow{transform:rotate(180deg)}
+.cheat-body{max-height:0;overflow:hidden;transition:max-height .45s ease}
+.cheat.open .cheat-body{max-height:1400px}
+.cheat-inner{padding:0 18px 18px}
+.law-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;overflow:hidden;border-radius:10px;border:1px solid var(--line)}
+.law-table th,.law-table td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.law-table thead th{background:var(--soft);font-size:13px;color:var(--muted);font-weight:700}
+.law-table tbody tr:last-child td{border-bottom:0}
+.law-name{font-weight:800;white-space:nowrap}
+.law-name small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.row-g td:first-child{border-left:5px solid var(--g)}
+.row-l td:first-child{border-left:5px solid var(--f)}
+.row-sh td:first-child{border-left:5px solid var(--sh)}
+.row-st td:first-child{border-left:5px solid var(--st)}
+.mnemonic{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--st-bg);border:1px dashed var(--st);font-size:14px}
+.table-scroll{overflow-x:auto}
+
+/* ===== Tabs ===== */
+nav.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:220px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;color:var(--ink);transition:all .2s}
+.tab-btn b{display:block;font-size:15.5px}
+.tab-btn span{font-size:12.5px;color:var(--muted)}
+.tab-btn:hover{border-color:#CBD5E1;transform:translateY(-1px)}
+.tab-btn.active{border-color:var(--ink);background:var(--ink);color:#fff}
+.tab-btn.active span{color:#CBD5E1}
+.panel{display:none;padding:18px 0 40px;animation:fadeIn .35s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:15px}
+.card-h .sub{font-weight:500;color:var(--muted);font-size:13px;margin-left:auto}
+.card-b{padding:14px 16px}
+
+/* ===== Code view ===== */
+.code{font-family:var(--mono);font-size:13.5px;line-height:1.75;background:#FFFFFF;border-radius:0 0 var(--radius) var(--radius);
+  overflow:auto;position:relative;padding:8px 0;counter-reset:ln}
+.ln{display:flex;align-items:stretch;white-space:pre;position:relative;transition:background .25s;min-height:1.75em}
+.ln .no{width:42px;flex:none;text-align:right;padding-right:12px;color:#94A3B8;user-select:none;border-right:1px solid var(--line);margin-right:12px}
+.ln .src{flex:1;padding-right:12px}
+.ln.cur{background:#FEF9C3}
+.ln.cur .no{color:var(--ink);font-weight:700;border-right:3px solid #EAB308}
+.ln.cur::before{content:"▶";position:absolute;left:3px;color:#CA8A04;font-size:11px;top:50%;transform:translateY(-50%)}
+.tk-kw{color:#DB2777;font-weight:600}
+.tk-str{color:#0E7490}
+.tk-com{color:#94A3B8;font-style:italic}
+.tk-num{color:#0369A1}
+.tk-pre{color:#64748B}
+.tk-fn{color:#1E293B;font-weight:700}
+
+/* ===== Tab 1: Simulator ===== */
+.scripts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.script-btn{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;transition:all .2s;color:var(--ink)}
+.script-btn b{display:block;font-size:14.5px}
+.script-btn span{font-size:12px;color:var(--muted)}
+.script-btn:hover{transform:translateY(-1px);border-color:#CBD5E1}
+.script-btn.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.sim-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;margin-top:14px}
+.left-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sim-code{max-height:440px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover:not(:disabled){border-color:#94A3B8;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover:not(:disabled){background:#334155}
+.btn.go{background:var(--m);border-color:var(--m);color:#fff}
+.btn.big{font-size:16px;padding:12px 18px}
+.step-count{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
+.progress{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--sh));width:0;transition:width .35s}
+.msg{min-height:88px;font-size:15px}
+.msg.pulse{animation:msgIn .4s ease}
+@keyframes msgIn{from{opacity:.2;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.lesson{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--m-bg);border:1.5px solid var(--m);font-size:14px}
+.console{background:#0F172A;color:#E2E8F0;font-family:var(--mono);font-size:13.5px;border-radius:0 0 var(--radius) var(--radius);padding:12px 14px;min-height:92px;white-space:pre-wrap;line-height:1.6}
+.console .prompt{color:#64748B}
+.console .new{animation:typeIn .5s ease}
+.console .err{color:#FCA5A5}
+.console .warn{color:#FCD34D}
+.console .ok{color:#86EFAC}
+@keyframes typeIn{from{opacity:0;background:rgba(250,204,21,.25)}to{opacity:1;background:transparent}}
+
+/* canvas */
+.canvas{position:relative;display:flex;flex-direction:column;gap:12px;padding:14px}
+.zone{border:2.5px solid;border-radius:14px;padding:10px 12px 12px;position:relative;transition:all .4s}
+.zone .zhead{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin-bottom:8px;transition:opacity .4s}
+.zone .zhead small{font-weight:600;color:var(--muted);font-size:12px}
+.zone .zstate{margin-left:auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff;border:1.5px solid currentColor}
+.zone-g{border-color:var(--g);background:var(--g-bg)}
+.zone-g .zhead{color:#1D4ED8}
+.zone-m{border-color:var(--m);background:var(--m-bg)}
+.zone-m .zhead{color:#047857}
+.zone-f{border-color:var(--f);background:var(--f-bg)}
+.zone-f .zhead{color:#C2410C}
+.zone.off{border-style:dashed;border-color:#CBD5E1;background:#F8FAFC}
+.zone.off > .zhead,.zone.off > .vars{opacity:.45;filter:grayscale(.8)}
+.zone.opening{animation:portal .7s ease}
+@keyframes portal{0%{box-shadow:0 0 0 0 rgba(249,115,22,.55)}100%{box-shadow:0 0 0 18px rgba(249,115,22,0)}}
+.vars{display:flex;flex-wrap:wrap;gap:10px;min-height:78px;align-items:flex-start}
+.empty{color:#94A3B8;font-size:13px;align-self:center;padding:6px 2px}
+.var{background:#fff;border:2.5px solid;border-radius:12px;padding:6px 12px 8px;min-width:118px;position:relative;box-shadow:0 2px 6px rgba(15,23,42,.06)}
+.var .vtag{font-size:11px;font-weight:800;letter-spacing:.3px}
+.var .vname{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.var .vname b{color:var(--ink)}
+.var .vval{font-family:var(--mono);font-size:26px;font-weight:800;line-height:1.15}
+.var.k-global{border-color:var(--g)}  .var.k-global .vtag{color:var(--g)}
+.var.k-local{border-color:var(--m)}   .var.k-local .vtag{color:var(--m)}
+.var.k-param{border-color:var(--f)}   .var.k-param .vtag{color:var(--f)}
+.var.k-shadow{border-color:var(--sh);background:var(--sh-bg);box-shadow:0 0 0 4px rgba(139,92,246,.18)}
+.var.k-shadow .vtag{color:var(--sh)}
+.var.k-static{border-color:var(--st);background:linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 50%,#FFFBEB 100%);background-size:200% 200%;animation:shimmer 3s ease infinite}
+.var.k-static .vtag{color:#B45309}
+.var.k-static.sleeping{box-shadow:0 0 0 3px rgba(245,158,11,.25),0 0 22px rgba(245,158,11,.55)}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.var.born{animation:born .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes born{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.var.flash .vval{animation:flashv 1s ease}
+@keyframes flashv{0%{background:#FDE047;border-radius:6px}100%{background:transparent}}
+.var.dying{animation:dissolve 1.3s ease forwards}
+.var.dying::after{content:"灰飛煙滅…";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;color:#64748B;background:rgba(255,255,255,.6);border-radius:10px}
+@keyframes dissolve{0%{opacity:1;transform:none;filter:none}35%{opacity:1;transform:translateY(-2px) scale(1.03)}100%{opacity:0;transform:translateY(-16px) scale(.85);filter:blur(4px)}}
+.var.shadowed{border-style:dashed;opacity:.92}
+.var.shadowed .vval{opacity:.55}
+.var.shadowed .shield{position:absolute;right:-12px;top:-14px;font-size:24px;animation:shieldPulse 1.2s ease-in-out infinite}
+.var.shadowed .blocked{font-size:11px;font-weight:800;color:var(--red)}
+@keyframes shieldPulse{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.18) rotate(6deg)}}
+.banner{display:none;margin:0 0 8px;padding:6px 12px;border-radius:10px;font-weight:800;color:#fff;
+  background:linear-gradient(90deg,var(--sh),var(--red));font-size:14px;animation:bannerIn .6s cubic-bezier(.34,1.56,.64,1)}
+.banner.show{display:inline-flex;align-items:center;gap:6px}
+@keyframes bannerIn{from{transform:scale(.6) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.crystal-area{margin-top:10px;padding:8px 10px;border:2px dashed var(--st);border-radius:12px;background:rgba(255,251,235,.85);display:none}
+.crystal-area.show{display:block}
+.crystal-area .ch{font-size:12.5px;font-weight:800;color:#B45309;margin-bottom:6px}
+svg.links{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+svg.links path{fill:none;stroke-width:3;stroke-dasharray:7 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+svg.links .lbl rect{stroke-width:2}
+svg.links .lbl text{font-family:var(--font);font-size:12.5px;font-weight:800}
+
+/* ===== 沉浸特效 ===== */
+.mini{margin-left:6px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.mini.off{color:#94A3B8;text-decoration:line-through}
+.fx-canvas{position:absolute;left:0;top:0;pointer-events:none;z-index:7}
+.portal{position:absolute;inset:0;z-index:8;pointer-events:none;display:none;place-items:center;overflow:hidden}
+.portal.go{display:grid;animation:portalBg 1.25s ease forwards}
+.portal.open{--cy:78%;background:radial-gradient(circle at 50% 78%,rgba(255,247,237,.97) 0%,rgba(249,115,22,.9) 38%,rgba(124,45,18,.85) 100%)}
+.portal.shadow{--cy:50%;background:radial-gradient(circle at 50% 50%,rgba(237,233,254,.95) 0%,rgba(139,92,246,.9) 40%,rgba(59,7,100,.88) 100%)}
+.portal .pt{text-align:center;color:#fff;font-weight:900;font-size:28px;text-shadow:0 2px 14px rgba(0,0,0,.4);animation:portalTxt 1.25s ease forwards}
+.portal .pt small{display:block;font-size:14px;font-weight:700;opacity:.92;font-family:var(--mono);margin-top:4px}
+@keyframes portalBg{0%{opacity:0;clip-path:circle(0% at 50% var(--cy))}22%{opacity:1;clip-path:circle(75% at 50% var(--cy))}68%{opacity:1;clip-path:circle(150% at 50% var(--cy))}100%{opacity:0;clip-path:circle(150% at 50% var(--cy))}}
+@keyframes portalTxt{0%{transform:scale(.55);opacity:0;filter:blur(8px);letter-spacing:14px}30%{transform:scale(1);opacity:1;filter:none;letter-spacing:4px}72%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.zone-f{overflow:hidden}
+.zone-f > *:not(.mcircle){position:relative;z-index:1}
+.mcircle{position:absolute;right:-40px;top:50%;width:250px;height:250px;margin-top:-125px;opacity:0;z-index:0;pointer-events:none}
+.zone-f.f-open .mcircle{opacity:.2;animation:mcSpin 26s linear infinite}
+.zone-f .mcircle.in{animation:mcIn 1.1s cubic-bezier(.2,1.4,.4,1) both,mcSpin 26s linear 1.1s infinite}
+.zone-f .mcircle.out{animation:mcOut .9s ease-in forwards}
+@keyframes mcSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes mcIn{0%{opacity:0;transform:scale(.1) rotate(-240deg)}60%{opacity:.6}100%{opacity:.2;transform:scale(1) rotate(0)}}
+@keyframes mcOut{0%{opacity:.5;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.05) rotate(540deg)}}
+.zone-f.f-open{animation:aura 2.6s ease-in-out infinite}
+@keyframes aura{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.0),inset 0 0 0 0 rgba(249,115,22,0)}50%{box-shadow:0 0 22px 2px rgba(249,115,22,.45),inset 0 0 26px rgba(251,146,60,.18)}}
+.zone-f.shatter::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='%23fff' stroke-width='1.1' fill='none' stroke-linejoin='round'%3E%3Cpath d='M50 50 L30 20 L22 0 M50 50 L75 28 L90 0 M50 50 L85 55 L100 62 M50 50 L65 80 L70 100 M50 50 L28 70 L8 100 M50 50 L15 45 L0 38 M30 20 L42 8 M75 28 L84 42 M28 70 L16 60 M65 80 L82 90 M15 45 L10 30'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(circle,rgba(255,255,255,.9),rgba(249,115,22,.55));
+  animation:crack .8s ease forwards}
+@keyframes crack{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.canvas.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
+.zone-g.zap{animation:zap .8s ease}
+@keyframes zap{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 6px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.6)}}
+.var.slam .shield{animation:slam .6s cubic-bezier(.2,1.6,.4,1),shieldPulse 1.2s ease-in-out .6s infinite}
+@keyframes slam{0%{transform:scale(4) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+body.nofx .mcircle{display:none}
+body.nofx .zone-f.f-open{animation:none}
+
+/* ===== 新版外框：Header + Hamburger + Sidebar ===== */
+header.top{position:sticky;top:0;z-index:60}
+.top-inner{display:flex;align-items:center;gap:12px;padding:10px 20px}
+.top-inner .title h1{margin:0;font-size:18px;line-height:1.3}
+.crumb{font-size:13px;color:var(--muted)}
+.hamb{margin-left:auto;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-content:center;gap:5px;padding:0}
+.hamb span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
+.hamb.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamb.open span:nth-child(2){opacity:0}
+.hamb.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.hamb:focus-visible,.sb-nav button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:45}
+.scrim.open{opacity:1;pointer-events:auto}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,82vw);background:#fff;border-right:1px solid var(--line);z-index:70;
+  transform:translateX(-102%);transition:transform .3s ease;overflow-y:auto;padding:14px 0 24px;box-shadow:8px 0 30px rgba(15,23,42,.12)}
+.sidebar.open{transform:none}
+.sb-head{padding:4px 18px 10px;font-size:12.5px;color:var(--muted);font-weight:700}
+.sb-nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:var(--ink);font-family:inherit;cursor:pointer}
+.sb-ch{padding:10px 18px 6px;font-size:15px;font-weight:800;margin-top:6px}
+.sb-item{padding:7px 18px 7px 30px;font-size:14px;color:#475569!important}
+.sb-nav button:hover{background:var(--soft)}
+.sb-nav button.on{border-left-color:var(--ink);background:var(--soft)}
+.sb-item.on{color:var(--ink)!important;font-weight:700}
+.sb-sep{height:1px;background:var(--line);margin:12px 18px 4px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.45);display:none;place-items:center;padding:16px}
+.modal.open{display:grid;animation:fadeIn .25s ease}
+.modal-box{background:#fff;border-radius:12px;width:min(1000px,100%);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-h{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;font-size:16px}
+.modal-h .x{margin-left:auto;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.modal-b{padding:14px 16px 18px}
+
+.top-inner{flex-wrap:nowrap}
+.top-inner .title{min-width:0}
+.mini{white-space:nowrap}
+@media (max-width:640px){
+  .top-inner{padding:8px 14px}
+  .top-inner .title h1{font-size:15px}
+  .crumb{font-size:12px}
+  .space-card .card-h .sub{display:none}
+  .space-card .card-h .mini:first-of-type{margin-left:auto}
+}
+/* ===== 第一章新版面 ===== */
+#panel-1{padding-top:12px}
+#panel-1 .sim-grid{margin-top:0;gap:12px}
+#panel-1 .card{border-radius:8px;box-shadow:none}
+#panel-1 .card-h{padding:6px 10px;font-size:13.5px}
+#panel-1 .card-h .sub{font-size:12px}
+.space-col,.code-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.space-card{overflow:hidden;container-type:inline-size}
+#canvas.canvas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(50cqw,auto) minmax(50cqw,auto);gap:0;padding:0}
+#canvas .zone{border:0;border-radius:0;padding:8px 10px}
+#canvas .zone-g{grid-column:1/3;border-bottom:2px solid var(--g)}
+#canvas .zone-m{border-right:1px solid var(--line);border-top:3px solid var(--m)}
+#canvas .zone-f{border-top:3px solid var(--f)}
+#canvas .zone.off{border-top-color:#CBD5E1}
+#canvas .zhead{font-size:13.5px;margin-bottom:6px;flex-wrap:wrap;gap:4px 6px}
+#canvas .zhead small{font-size:11.5px}
+#canvas .zstate{font-size:10.5px;padding:0 6px;border-width:1px}
+#canvas .vars{min-height:56px;gap:8px}
+#canvas .var{min-width:92px;padding:4px 9px 6px;border-width:2px}
+#canvas .var .vval{font-size:22px}
+#canvas .var .vtag{font-size:10.5px}
+#canvas .banner{font-size:12.5px;padding:4px 10px;margin-bottom:6px}
+#canvas .crystal-area{margin-top:8px;padding:6px 8px}
+#canvas .crystal-area .ch{font-size:11.5px}
+#canvas .mcircle{width:190px;height:190px;margin-top:-95px;right:-45px}
+#canvas .empty{font-size:12px}
+.bubble-row{display:flex;gap:10px;align-items:flex-start}
+.narrator{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.bubble{position:relative;flex:1;min-width:0;background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:10px 14px;font-size:15px}
+.bubble::before{content:"";position:absolute;left:-8.5px;top:14px;width:14px;height:14px;background:#fff;border-left:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.bubble .msg{min-height:48px}
+.bubble.pop{animation:bubblePop .35s ease}
+@keyframes bubblePop{0%{transform:scale(.97);opacity:.4}100%{transform:none;opacity:1}}
+.ctrl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ctrl button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 9px;font-size:12.5px;line-height:1.6;color:var(--ink);font-family:inherit;min-height:28px}
+.ctrl button:hover:not(:disabled){border-color:#94A3B8}
+.ctrl button.next{background:var(--ink);border-color:var(--ink);color:#fff}
+.ctrl button:disabled{opacity:.35;cursor:not-allowed}
+.ctrl .step-count{margin-left:auto;font-size:12px;color:var(--muted)}
+.ctrl .bar{flex-basis:100%;height:2px;background:var(--line);overflow:hidden}
+.ctrl .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+#panel-1 .console{border-radius:0 0 8px 8px;min-height:70px;font-size:13px}
+#panel-1 .sim-code{max-height:430px}
+
+/* ===== 第一章：直式版面 ===== */
+#panel-1 .v1{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#canvas.canvas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);height:clamp(168px,24vh,216px);
+  aspect-ratio:auto;padding:0;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+#canvas .zone{border:0;border-top:3px solid;border-radius:0;padding:6px 7px;overflow:hidden;grid-column:auto}
+#canvas .zone-g{border-top-color:var(--g);border-bottom:0}
+#canvas .zone-m{border-top-color:var(--m);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+#canvas .zone-f{border-top-color:var(--f)}
+#canvas .zone.off{border-top-color:#CBD5E1;border-style:solid}
+#canvas .zone-m.off{border-left-color:var(--line);border-right-color:var(--line)}
+#canvas .zstate{display:none}
+#canvas .zhead{font-size:12.5px;margin-bottom:5px;gap:0 5px;flex-wrap:wrap;line-height:1.35}
+#canvas .zhead small{font-size:10.5px;overflow-wrap:anywhere}
+#canvas .vars{min-height:0;gap:5px}
+#canvas .var{min-width:0;width:100%;max-width:130px;padding:2px 7px 4px;border-width:1.5px;border-radius:7px;box-shadow:none}
+#canvas .var .vtag{font-size:10px;font-weight:700}
+#canvas .var .vname{font-size:11px;line-height:1.3}
+#canvas .var .vval{font-size:18px}
+#canvas .var .blocked{font-size:9.5px;line-height:1.3}
+#canvas .var .shield{display:none}
+#canvas .var.k-shadow{box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+#canvas .var.dying::after{font-size:10.5px;content:"灰飛煙滅…"}
+#canvas .banner{font-size:10.5px;padding:2px 7px;margin:0 0 5px;border-radius:6px;line-height:1.4}
+#canvas .crystal-area{margin-top:4px;padding:3px 5px 5px;border-width:1.5px;border-radius:7px}
+#canvas .crystal-area .ch{font-size:10px;margin-bottom:2px}
+#canvas .mcircle{width:150px;height:150px;margin-top:-75px;right:-55px}
+#canvas .empty{font-size:11px;line-height:1.4;padding:0}
+.portal .pt{font-size:21px}
+.portal .pt small{font-size:12px}
+.bubble{font-size:14.5px;padding:8px 13px}
+.bubble .msg{min-height:0}
+.code-card{overflow:hidden}
+.code-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 8px;padding:6px 8px 0 12px;border-bottom:1px solid var(--line);position:relative;background:#fff}
+.code-h b{font-size:14px;padding-bottom:7px}
+.dbg{margin-left:auto;display:flex;align-items:center;gap:1px;background:var(--soft);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:2px 3px}
+.dbg button{border:0;background:none;border-radius:4px;padding:0 8px;min-height:26px;font-size:12.5px;color:var(--ink);font-family:inherit}
+.dbg button:hover:not(:disabled){background:#E2E8F0}
+.dbg button:focus-visible{outline:2px solid var(--g)}
+.dbg button:disabled{opacity:.35;cursor:not-allowed}
+.dbg .d-reset{color:#B91C1C}
+.dbg .d-next{color:#1D4ED8;font-weight:800}
+.dbg .d-auto{color:#047857}
+.dbg .step-count{font-size:11.5px;color:var(--muted);padding:0 6px 0 7px;margin-left:3px;border-left:1px solid var(--line);white-space:nowrap}
+.code-h .bar{position:absolute;left:0;right:0;bottom:-1px;height:2px}
+.code-h .bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+#panel-1 .sim-code{max-height:420px;border-radius:0}
+.sb-opts{display:flex;gap:6px;padding:4px 18px}
+.sb-opts .mini{margin:0;min-height:32px}
+
+.end-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.act-btn{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;padding:4px 16px;min-height:36px;font-size:13.5px;font-weight:700;font-family:inherit;animation:badgeIn .5s cubic-bezier(.34,1.56,.64,1)}
+.act-btn:hover{background:var(--soft)}
+.act-btn.primary{background:var(--ink);color:#fff}
+.act-btn.primary:hover{background:#334155}
+.act-btn:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+
+.sidebar{left:auto!important;right:0;transform:translateX(102%);border-right:0!important;border-left:1px solid var(--bronze)!important;box-shadow:-8px 0 30px rgba(0,0,0,.7)!important}
+.sidebar.open{transform:none}
+.sidebar:not(.open){visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s}
+html,body{overflow-x:clip}
+header.top{z-index:75!important}
+.sidebar{padding-top:calc(var(--hh,64px) + 8px)!important}
+.sb-nav button.on{border-left-color:transparent!important;border-right:3px solid var(--gold);background:linear-gradient(270deg,rgba(201,162,91,.18),transparent)!important}
+.sb-nav button{border-left:0!important;border-right:3px solid transparent}
+.dbg .step-count{display:none}
+.explain{margin-top:10px;padding:10px 14px;border:1px solid var(--line);background:rgba(0,0,0,.3);border-radius:3px}
+.explain .ex-h{font-family:var(--display);color:var(--gold2);font-weight:800;font-size:14px;margin-bottom:4px}
+.explain ul{margin:0;padding-left:20px;display:grid;gap:3px;font-size:14px}
+.explain b{color:var(--gold2)}
+#mNext:empty{display:none}
+
+/* ===== Tab 2: Missions ===== */
+.mission-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;color:var(--ink);transition:all .2s;position:relative}
+.mcard:hover{transform:translateY(-2px)}
+.mcard.active{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.mcard .mi{font-size:24px}
+.mcard b{display:block;font-size:15px}
+.mcard span{font-size:12.5px;color:var(--muted)}
+.mcard .status{position:absolute;top:10px;right:12px;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.mcard .status.done{background:var(--m-bg);color:#047857}
+.mcard .status.mid{background:var(--st-bg);color:#B45309}
+.story{margin-top:14px;padding:12px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--accent);font-size:14.5px}
+.m-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.m-code{max-height:620px}
+.m-code .ln.act{cursor:pointer}
+.m-code .ln.act:hover{background:#F1F5F9}
+.m-code.locked .ln.act{cursor:not-allowed}
+.m-code .ln.act .no::after{content:"✎";position:absolute;left:4px;color:#94A3B8;font-size:11px}
+.m-code .ln.deleted .src{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px;opacity:.45}
+.m-code .ln.deleted{background:var(--red-bg)}
+.m-code .ln.added{background:var(--m-bg)}
+.m-code .ln.ghost .src{color:#94A3B8;font-style:italic}
+.m-code .ln.ghost{background:repeating-linear-gradient(45deg,#fff,#fff 6px,#F8FAFC 6px,#F8FAFC 12px)}
+.m-code .ln.ghost:hover .src{color:var(--m)}
+.m-code .note{font-family:var(--font);font-size:12px;font-weight:700;color:var(--red);padding-right:12px;align-self:center}
+.m-code .ln.added .note{color:#047857}
+.decl-sel{font-family:var(--mono);font-size:13.5px;border:2px solid var(--st);border-radius:6px;background:#FFFBEB;color:var(--ink);padding:0 4px;font-weight:700;cursor:pointer}
+.decl-sel:disabled{border-color:var(--line);background:#fff;cursor:not-allowed}
+.lock-note{display:flex;gap:8px;align-items:center;padding:8px 12px;margin:0;font-size:13px;font-weight:700;color:#B45309;background:var(--st-bg);border-bottom:1px solid var(--line)}
+.lock-note.unlocked{color:#047857;background:var(--m-bg)}
+.stepno{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}
+.q{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;text-align:left;font-size:14px;color:var(--ink);transition:all .15s;font-family:var(--font)}
+.opt pre{margin:0;font-family:var(--mono);font-size:13px;white-space:pre-wrap}
+.opt:hover:not(:disabled){border-color:#94A3B8}
+.opt.right{border-color:var(--m);background:var(--m-bg)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;display:none}
+.fb.show{display:block;animation:fadeIn .3s}
+.fb.good{background:var(--m-bg);border:1.5px solid var(--m)}
+.fb.bad{background:var(--red-bg);border:1.5px solid var(--red)}
+.fb.warn{background:var(--st-bg);border:1.5px solid var(--st)}
+.fb.info{background:var(--g-bg);border:1.5px solid var(--g)}
+.badge{display:none;margin-top:12px;padding:12px 16px;border-radius:14px;font-weight:900;font-size:17px;color:#fff;text-align:center;
+  background:linear-gradient(135deg,var(--m),#059669);box-shadow:0 8px 24px rgba(16,185,129,.35)}
+.badge.show{display:block;animation:badgeIn .8s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgeIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.hint-box{margin-top:10px;font-size:13.5px}
+.hint-box div{padding:8px 12px;border-radius:10px;background:var(--g-bg);border:1px dashed var(--g);margin-top:6px;animation:fadeIn .3s}
+.run-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.locked-card{position:relative}
+.locked-card.locked::after{content:"先完成第 1 步預測，才能動手改程式";position:absolute;inset:0;background:rgba(248,250,252,.82);display:grid;place-items:center;font-weight:800;color:var(--muted);border-radius:var(--radius);text-align:center;padding:20px}
+
+/* ===== Tab 3: Wheel ===== */
+.exam-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px}
+.wheel-card{padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.wheel-wrap{position:relative;width:300px;height:300px}
+.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--ink);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.wheel{width:100%;height:100%;border-radius:50%;position:relative;border:8px solid #fff;box-shadow:0 0 0 3px var(--ink),0 10px 30px rgba(15,23,42,.2);
+  background:conic-gradient(var(--sh) 0deg 60deg,var(--st) 60deg 120deg,var(--g) 120deg 180deg,var(--sh) 180deg 240deg,var(--st) 240deg 300deg,var(--g) 300deg 360deg);
+  transition:transform 4.2s cubic-bezier(.17,.84,.25,1)}
+.wl{position:absolute;inset:0;pointer-events:none}
+.wl span{position:absolute;left:50%;top:20px;transform:translateX(-50%);color:#fff;font-weight:900;font-size:15px;text-align:center;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.wl span em{display:block;font-style:normal;font-size:26px}
+.wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid #fff;
+  background:var(--ink);color:#fff;font-weight:900;font-size:15px;line-height:1.25;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:2;transition:transform .15s}
+.wheel-center:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06)}
+.wheel-center:disabled{background:#475569;cursor:wait}
+.manual{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.manual .btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,#fff)}
+.picked{font-size:15px;font-weight:800;text-align:center;min-height:24px}
+.picked.pop{animation:badgeIn .6s cubic-bezier(.34,1.56,.64,1)}
+.exam-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.exam-head h2{margin:0;font-size:19px}
+.copy-btn{font-size:16px;padding:12px 18px;background:var(--g);border-color:var(--g);color:#fff}
+.copy-btn:hover:not(:disabled){background:#2563EB}
+.exam-code{max-height:430px}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;transition:all .15s;font-size:14.5px}
+.checklist li:hover{border-color:#94A3B8}
+.checklist li .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #94A3B8;display:grid;place-items:center;font-size:14px;margin-top:1px;color:#fff}
+.checklist li.done{background:var(--m-bg);border-color:var(--m)}
+.checklist li.done .box{background:var(--m);border-color:var(--m)}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.timer .clock{font-family:var(--mono);font-size:34px;font-weight:800;min-width:120px}
+.timer .clock.low{color:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.exam-empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.exam-empty .big{font-size:44px}
+.two-col{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:14px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(40px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;
+  opacity:0;transition:all .3s;z-index:100;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px 0 30px}
+kbd{font-family:var(--mono);font-size:12px;border:1px solid #CBD5E1;border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+
+@media (max-width:1020px){
+  .sim-grid,.m-grid,.exam-grid,.two-col{grid-template-columns:1fr}
+  .scripts{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  .scripts,.mission-picker{grid-template-columns:1fr}
+  .legend{margin-left:0}
+  .tab-btn{min-width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* =========================================================
+   暗黑破壞神風格主題（覆蓋上方淺色設定）
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#0a0807; --card:#14100d; --ink:#e9dcc0; --muted:#a3937a; --line:#3b2f24; --soft:#1e1813;
+  --g:#4f86e8; --m:#2bb37f; --f:#e46a22; --sh:#9a76f0; --red:#d33a2c; --st:#e0a83a;
+  --g-bg:#0c1422; --m-bg:#0b1a13; --f-bg:#1f1007; --sh-bg:#1a1230; --st-bg:#221806; --red-bg:#2a0c0b;
+  --gold:#c9a25b; --gold2:#f0d28a; --bronze:#5a4630; --blood:#8f1d17; --blood2:#4a0b08;
+  --font:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+  --display:"Cinzel","Noto Serif TC",serif;
+  --radius:4px;
+  --shadow:0 0 0 1px #000,0 8px 24px rgba(0,0,0,.55);
+}
+::selection{background:var(--blood);color:#fff1d0}
+body{background:radial-gradient(1100px 520px at 50% -240px,rgba(143,29,23,.35),transparent 70%),radial-gradient(900px 600px at 50% 120%,rgba(90,40,10,.25),transparent 70%),#0a0807;background-attachment:fixed;color:var(--ink)}
+h1,h2,.card-h,.code-h b,.sb-ch,.modal-h b,.narrator,.zhead{font-family:var(--display)}
+p code,li code,td code,.msg code,.fb code{background:#0d0a08;border-color:var(--line);color:var(--gold2)}
+kbd{background:var(--soft);border-color:var(--bronze);color:var(--ink)}
+
+/* 頁首 */
+header.top{background:linear-gradient(180deg,#120d0a,#0b0807);border-bottom:1px solid #000;box-shadow:0 1px 0 var(--bronze),0 6px 18px rgba(0,0,0,.6)}
+.top-inner .title h1{background:linear-gradient(180deg,#fff3c8 0%,#e8c06a 50%,#9a6a26 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em;filter:drop-shadow(0 1px 0 #000)}
+.crumb{color:var(--muted)}
+.hamb{background:linear-gradient(180deg,#2a211a,#15100c);border:1px solid var(--bronze);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,220,160,.12)}
+.hamb span{background:var(--gold2)}
+
+/* 側邊欄 / 速查卡 */
+.scrim{background:rgba(0,0,0,.65)}
+.sidebar{background:linear-gradient(180deg,#120e0b,#0a0807);border-right:1px solid var(--bronze);box-shadow:8px 0 30px rgba(0,0,0,.7)}
+.sb-head{color:var(--gold);font-family:var(--display);letter-spacing:.2em}
+.sb-ch{color:var(--gold2)!important}
+.sb-item{color:#b9aa8f!important}
+.sb-nav button:hover{background:#1e1813}
+.sb-nav button.on{border-left-color:var(--gold);background:linear-gradient(90deg,rgba(201,162,91,.18),transparent)}
+.sb-item.on{color:#fff1d0!important}
+.sb-sep{background:linear-gradient(90deg,transparent,var(--bronze),transparent)}
+.mini{background:var(--soft);border-color:var(--bronze);color:var(--ink)}
+.mini.off{color:#6f6352}
+.modal{background:rgba(0,0,0,.7)}
+.modal-box{background:var(--card);border:1px solid var(--bronze);border-radius:4px;box-shadow:0 0 0 1px #000,0 30px 80px rgba(0,0,0,.8)}
+.modal-h{background:#17120e;border-bottom-color:var(--line);color:var(--gold2)}
+.modal-h .x{background:var(--soft);border-color:var(--bronze);color:var(--ink)}
+.law-table{border-color:var(--line)}
+.law-table thead th{background:#1a1410;color:var(--gold)}
+.law-table th,.law-table td{border-bottom-color:var(--line)}
+.law-name small{color:var(--muted)}
+.mnemonic{background:var(--st-bg);border-color:var(--st)}
+
+/* 卡片 */
+.card{background:linear-gradient(180deg,#17120e,#110d0a);border:1px solid var(--bronze);border-radius:4px;box-shadow:0 0 0 1px #000,0 8px 22px rgba(0,0,0,.5)}
+#panel-1 .card{border-radius:4px}
+.card-h{color:var(--gold2);border-bottom-color:var(--line);letter-spacing:.03em}
+.card-h .sub{color:var(--muted);font-family:var(--font)}
+
+/* 程式碼 */
+.code{background:#0d0a08}
+.ln .no{color:#6b5d4b;border-right-color:var(--line)}
+.ln.cur{background:linear-gradient(90deg,rgba(201,162,91,.22),rgba(201,162,91,.06))}
+.ln.cur .no{color:var(--gold2);border-right-color:var(--gold)}
+.ln.cur::before{color:var(--gold)}
+.tk-kw{color:#ec8a45}
+.tk-str{color:#a6cf7e}
+.tk-com{color:#76695a}
+.tk-num{color:#c7a2f2}
+.tk-pre{color:#8f8270}
+.tk-fn{color:var(--gold2)}
+.console{background:#050403;color:#d8cbb0;border-top:1px solid #000}
+.console .prompt{color:#6f6352}
+.console .err{color:#ff7b6b}
+.console .warn{color:#f0c050}
+.console .ok{color:#7fd49a}
+.code-h{background:#17120e;border-bottom-color:var(--line)}
+.code-h b{color:var(--gold2)}
+.code-h .bar i{background:linear-gradient(90deg,var(--blood),var(--gold))}
+.dbg{background:#0f0c09;border-color:var(--bronze)}
+.dbg button{color:var(--ink)}
+.dbg button:hover:not(:disabled){background:#2a211a}
+.dbg .d-reset{color:#ff7b6b}
+.dbg .d-next{color:#9cc0ff}
+.dbg .d-auto{color:#7fd49a}
+.dbg .step-count{color:var(--muted);border-left-color:var(--line)}
+
+/* 空間透視圖 */
+#canvas.canvas{background:#0d0a08;border:1px solid var(--bronze);border-radius:4px;box-shadow:0 0 0 1px #000,inset 0 0 40px rgba(0,0,0,.7)}
+.zone-g{background:var(--g-bg)} .zone-g .zhead{color:#9cc0ff}
+.zone-m{background:var(--m-bg)} .zone-m .zhead{color:#7fe0b6}
+.zone-f{background:var(--f-bg)} .zone-f .zhead{color:#ffa06a}
+.zone.off,#canvas .zone.off{background:#0e0b09;border-top-color:#3b2f24}
+#canvas .zone-m,#canvas .zone-m.off{border-left-color:var(--line);border-right-color:var(--line)}
+.zone .zhead small{color:var(--muted)}
+.empty{color:#6f6352}
+.var{background:#120e0b;color:var(--ink);box-shadow:0 0 0 1px #000}
+.var .vname{color:var(--muted)} .var .vname b{color:var(--ink)}
+.var.k-global .vtag{color:#9cc0ff} .var.k-local .vtag{color:#7fe0b6} .var.k-param .vtag{color:#ffa06a}
+.var.k-shadow{background:#1a1230}
+.var.k-shadow .vtag{color:#c4aaff}
+.var.k-static{background:linear-gradient(135deg,#241906 0%,#3d2b08 50%,#241906 100%);background-size:200% 200%}
+.var.k-static .vtag{color:#f0c050}
+.var.k-static.sleeping{box-shadow:0 0 0 2px rgba(224,168,58,.35),0 0 22px rgba(224,168,58,.55)}
+.var.shadowed .blocked{color:#ff7b6b}
+.var.dying::after{background:rgba(10,8,7,.72);color:var(--muted)}
+@keyframes flashv{0%{background:rgba(240,192,80,.55);border-radius:4px}100%{background:transparent}}
+.crystal-area{background:rgba(34,24,6,.85);border-color:var(--st)}
+.crystal-area .ch{color:#f0c050}
+.banner{box-shadow:0 0 14px rgba(154,118,240,.45)}
+
+/* 旁白泡泡 */
+.narrator{background:radial-gradient(circle at 35% 30%,#b0302a,#4a0b08);border:1px solid var(--gold);color:#fff1d0;box-shadow:0 0 0 1px #000,0 0 14px rgba(143,29,23,.6);letter-spacing:.05em}
+.bubble{background:#17120e;border:1px solid var(--gold);color:var(--ink);border-radius:6px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.5)}
+.bubble::before{background:#17120e;border-left-color:var(--gold);border-bottom-color:var(--gold);border-width:0 0 1px 1px}
+.lesson{background:var(--m-bg);border-color:var(--m);color:var(--ink);border-radius:4px}
+.act-btn{background:transparent;border:1px solid var(--gold);color:var(--gold2);border-radius:3px;font-family:var(--display);letter-spacing:.05em}
+.act-btn:hover{background:rgba(201,162,91,.12)}
+.act-btn.primary{background:linear-gradient(180deg,var(--blood),var(--blood2));color:#fff1d0;border-color:#d9a84e;box-shadow:0 0 14px rgba(226,88,34,.35)}
+.act-btn.primary:hover{background:linear-gradient(180deg,#a8241c,#5a0e0a)}
+
+/* 通用按鈕 */
+.btn{background:linear-gradient(180deg,#2a211a,#17120e);border:1px solid var(--bronze);color:var(--ink);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,220,160,.1)}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn.primary{background:linear-gradient(180deg,var(--blood),var(--blood2));border-color:#b0302a;color:#fff1d0}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#a8241c,#5a0e0a)}
+.btn.go{background:linear-gradient(180deg,#1f7a52,#0d3b27);border-color:#2bb37f;color:#e8fff3}
+.copy-btn{background:linear-gradient(180deg,#8a6a2c,#4a3612);border-color:var(--gold);color:#fff3d0}
+.copy-btn:hover:not(:disabled){background:linear-gradient(180deg,#a3803a,#5a4318)}
+.toast{background:#17120e;color:var(--ink);border:1px solid var(--gold);border-radius:4px}
+
+/* 第二章 */
+.story{background:linear-gradient(180deg,#17120e,#110d0a);border-color:var(--bronze);border-radius:4px;color:var(--ink)}
+.lock-note{color:#f0c050;background:var(--st-bg);border-bottom-color:var(--line)}
+.lock-note.unlocked{color:#7fd49a;background:var(--m-bg)}
+.locked-card.locked::after{background:rgba(10,8,7,.82);color:var(--muted);border-radius:4px}
+.m-code .ln.act:hover{background:#1e1813}
+.m-code .ln.act .no::after{color:#6b5d4b}
+.m-code .ln.ghost{background:repeating-linear-gradient(45deg,#0d0a08,#0d0a08 6px,#15110d 6px,#15110d 12px)}
+.m-code .ln.ghost .src{color:#76695a}
+.m-code .ln.ghost:hover .src{color:#7fe0b6}
+.m-code .ln.deleted{background:var(--red-bg)}
+.m-code .ln.added{background:var(--m-bg)}
+.m-code .ln.added .note{color:#7fd49a}
+.m-code .note{color:#ff7b6b}
+.decl-sel{background:var(--st-bg);color:var(--ink);border-color:var(--st)}
+.decl-sel:disabled{background:#14100d;border-color:var(--line)}
+.stepno{background:radial-gradient(circle at 35% 30%,#b0302a,#4a0b08);color:#fff1d0;border:1px solid var(--gold)}
+.opt{background:#120e0b;border:1px solid var(--line);color:var(--ink);border-radius:3px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.right{border-color:var(--m);background:var(--m-bg)}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.fb{border-radius:4px;color:var(--ink)}
+.badge{background:linear-gradient(135deg,var(--blood) 0%,#b07a2a 100%);color:#fff8e6;border:1px solid var(--gold2);border-radius:4px;font-family:var(--display);box-shadow:0 0 0 1px #000,0 0 30px rgba(226,88,34,.45)}
+.hint-box div{background:var(--g-bg);border-color:var(--g);border-radius:4px}
+
+/* 第三章 */
+.wheel{border:8px solid #1a140f;box-shadow:0 0 0 2px var(--gold),0 0 0 5px #000,0 0 40px rgba(143,29,23,.5)}
+.wl span{font-family:var(--display)}
+.pointer{border-top-color:var(--gold)}
+.wheel-center{background:radial-gradient(circle at 35% 30%,#b0302a,#4a0b08);border:4px solid #1a140f;box-shadow:0 0 0 2px var(--gold),0 6px 20px rgba(0,0,0,.6);font-family:var(--display);color:#fff1d0}
+.wheel-center:disabled{background:#3b2f24}
+.manual .btn.on{border-color:var(--gold);background:rgba(201,162,91,.15)}
+.checklist li{background:#120e0b;border:1px solid var(--line);border-radius:3px}
+.checklist li:hover{border-color:var(--gold)}
+.checklist li .box{border-color:#6f6352;border-radius:2px}
+.checklist li.done{background:var(--m-bg);border-color:var(--m)}
+.timer .clock{color:var(--gold2);font-family:var(--mono)}
+footer{color:#6f6352}
+
+/* =========================================================
+   歡迎頁
+   ========================================================= */
+body.welcoming{overflow:hidden}
+.welcome{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;overflow:auto;
+  background:radial-gradient(ellipse at 50% 115%,rgba(190,45,20,.5),transparent 60%),radial-gradient(ellipse at 50% 40%,#1c120c 0%,#060403 72%)}
+.welcome.leaving{animation:wLeave .9s ease forwards;pointer-events:none}
+@keyframes wLeave{0%{opacity:1}35%{opacity:1;filter:brightness(1.7)}100%{opacity:0;transform:scale(1.08);filter:brightness(2.6) blur(5px)}}
+.embers{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.embers span{position:absolute;bottom:-12px;border-radius:50%;background:#ff9a4a;box-shadow:0 0 6px 2px rgba(255,120,40,.75);animation:ember linear infinite}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:1}85%{opacity:.8}100%{transform:translate(var(--dx),-108vh);opacity:0}}
+.w-box{position:relative;max-width:660px;width:100%;text-align:center;padding:36px 26px 26px;overflow:hidden;
+  border:1px solid var(--bronze);background:linear-gradient(180deg,rgba(26,19,14,.94),rgba(11,8,6,.96));
+  box-shadow:0 0 0 1px #000,0 0 0 5px #17110c,0 0 0 6px #6b5435,0 30px 90px rgba(0,0,0,.85),inset 0 0 70px rgba(0,0,0,.75);
+  animation:wIn 1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.w-box::before,.w-box::after{content:"";position:absolute;width:38px;height:38px;border:2px solid var(--gold);pointer-events:none}
+.w-box::before{left:8px;top:8px;border-right:0;border-bottom:0}
+.w-box::after{right:8px;bottom:8px;border-left:0;border-top:0}
+.w-sigil{position:absolute;left:50%;top:-40px;width:460px;height:460px;margin-left:-230px;opacity:.13;animation:mcSpin 70s linear infinite;pointer-events:none}
+.w-box > *:not(.w-sigil){position:relative}
+.w-kicker{font-family:var(--display);letter-spacing:.32em;color:var(--muted);font-size:13px}
+.w-title{font-family:var(--display);font-weight:900;font-size:clamp(42px,10vw,68px);line-height:1.05;margin:8px 0 6px;letter-spacing:.14em;
+  background:linear-gradient(180deg,#fff4cc 0%,#eac46e 45%,#8a5a1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(226,88,34,.5)) drop-shadow(0 2px 0 #000)}
+.w-sub{color:var(--gold);font-family:var(--display);font-size:14px;letter-spacing:.1em}
+.w-rule{height:1px;margin:18px auto;width:72%;background:linear-gradient(90deg,transparent,var(--gold),transparent);position:relative}
+.w-rule::after{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);background:#130e0b;color:var(--gold2);padding:0 10px;font-size:13px}
+.w-lead{font-size:17px;margin:0 0 14px;color:var(--ink)}
+.w-guide{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;text-align:left;margin:0 0 22px;padding:14px 16px;
+  border:1px solid var(--line);background:rgba(0,0,0,.4)}
+.w-guide p{margin:0;font-size:15.5px;line-height:1.75}
+.w-guide b{color:var(--gold2)}
+.w-mock{width:150px}
+.w-mock-top{display:grid;grid-template-columns:repeat(3,1fr);height:46px;border:1px solid var(--bronze);animation:wGlow 2.4s ease-in-out infinite}
+.w-mock-top span{display:grid;place-items:center;font-size:11px;font-weight:700;border-top:2px solid}
+.w-mock-top span:nth-child(1){background:var(--g-bg);border-color:var(--g);color:#9cc0ff}
+.w-mock-top span:nth-child(2){background:var(--m-bg);border-color:var(--m);color:#7fe0b6}
+.w-mock-top span:nth-child(3){background:var(--f-bg);border-color:var(--f);color:#ffa06a}
+.w-mock-label{font-size:11.5px;color:var(--gold);text-align:center;margin:4px 0 8px}
+.w-mock-code{border:1px solid var(--bronze);padding:7px 8px;display:grid;gap:5px;background:#0d0a08;animation:wGlow 2.4s ease-in-out 1.2s infinite}
+.w-mock-code i{display:block;height:5px;border-radius:2px;background:#3b2f24}
+.w-mock-code i:nth-child(2){width:70%;margin-left:14px}
+.w-mock-code i:nth-child(3){background:var(--gold);width:80%;margin-left:14px;box-shadow:0 0 8px rgba(201,162,91,.6)}
+.w-mock-code i:nth-child(4){width:55%;margin-left:14px}
+@keyframes wGlow{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 1px var(--gold),0 0 16px rgba(201,162,91,.55)}}
+.w-enter{font-family:var(--display);font-size:19px;font-weight:900;letter-spacing:.22em;color:#fff1d0;padding:12px 40px;min-height:50px;cursor:pointer;
+  border:1px solid #d9a84e;background:linear-gradient(180deg,#9a2219,#4a0b08);border-radius:2px;text-shadow:0 1px 0 #000;
+  box-shadow:0 0 0 1px #000,0 0 26px rgba(226,88,34,.5),inset 0 1px 0 rgba(255,220,160,.35);transition:filter .2s,box-shadow .2s}
+.w-enter:hover{filter:brightness(1.18);box-shadow:0 0 0 1px #000,0 0 40px rgba(226,88,34,.8),inset 0 1px 0 rgba(255,220,160,.35)}
+.w-enter:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
+.w-hint{margin-top:10px;font-size:12px;color:#6f6352}
+@media (max-width:560px){
+  .w-box{padding:30px 16px 20px}
+  .w-guide{grid-template-columns:1fr;gap:12px}
+  .w-mock{margin:0 auto}
+  .w-title{letter-spacing:.08em}
+}
+@media (prefers-reduced-motion:reduce){.embers{display:none}}
+</style>
+</head>
+<body>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <div class="embers" id="embers"></div>
+  <div class="w-box">
+    <svg class="w-sigil" viewBox="-100 -100 200 200" aria-hidden="true">
+                <defs><path id="wPath" d="M -80 0 A 80 80 0 1 1 80 0 A 80 80 0 1 1 -80 0"/></defs>
+                <g fill="none" stroke="#C9A25B">
+                  <circle r="96" stroke-width="2.5"/>
+                  <circle r="90" stroke-width="1" stroke-dasharray="2 5"/>
+                  <circle r="70" stroke-width="1.5"/>
+                  <polygon points="0,-68 58.9,34 -58.9,34" stroke-width="1.5"/>
+                  <polygon points="0,68 58.9,-34 -58.9,-34" stroke-width="1.5"/>
+                  <circle r="32" stroke-width="2"/>
+                </g>
+                <text fill="#E8C06A" font-size="9.5" font-weight="700" letter-spacing="1.5"><textPath href="#wPath">✦ LOCAL SCOPE ✦ 異世界結界 ✦ STACK FRAME ✦ 結界展開 ✦ RETURN ✦ 生命週期 ✦</textPath></text>
+                <text y="7" text-anchor="middle" fill="#E8C06A" font-size="20" font-weight="800" font-family="monospace">{ }</text>
+              </svg>
+    <div class="w-kicker">C 語言變數作用域</div>
+    <h1 class="w-title" id="wTitle">轉生異世界</h1>
+    <div class="w-sub">Global ・ Local ・ Static ・ 替身 Shadowing</div>
+    <div class="w-rule"></div>
+    <p class="w-lead">同學們，你們即將被傳送到程式的異世界。</p>
+    <div class="w-guide">
+      <div class="w-mock" aria-hidden="true">
+        <div class="w-mock-top"><span>天空</span><span>現世</span><span>異世界</span></div>
+        <div class="w-mock-label">上方：異世界</div>
+        <div class="w-mock-code"><i></i><i></i><i></i><i></i></div>
+        <div class="w-mock-label">下方：程式碼</div>
+      </div>
+      <p>請<b>同時觀看</b>畫面<b>上方的異世界</b>和<b>下方的程式碼</b>。每按一次「下一步」，程式就往前執行一行——仔細觀察變數<b>在哪裡出現、何時消失、數值怎麼改變</b>，想一想：到底發生了什麼事情？</p>
+    </div>
+    <button class="w-enter" id="wEnter">進入異世界</button>
+    <div class="w-hint">按 Enter 也能進入</div>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="title">
+      <h1>C 語言變數作用域互動教練：轉生異世界篇</h1>
+      <div class="crumb" id="crumb"></div>
+    </div>
+    <button class="hamb" id="hamb" aria-label="開啟導覽選單" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sidebar" id="sidebar" aria-hidden="true" aria-label="導覽">
+  <div class="sb-head">導覽</div>
+  <nav class="sb-nav" id="sbNav"></nav>
+  <div class="sb-sep"></div>
+  <div class="sb-opts"><button class="mini" id="fxBtn"></button><button class="mini" id="sfxBtn"></button></div>
+</aside>
+
+<div class="modal" id="cheatModal" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+  <div class="modal-box">
+    <div class="modal-h"><b id="cheatTitle">轉生異世界變數法則速查卡</b><button class="x" id="cheatClose" aria-label="關閉速查卡">✕</button></div>
+    <div class="modal-b">
+        <div class="table-scroll">
+        <table class="law-table">
+          <thead>
+            <tr><th>法則</th><th>宣告在哪？</th><th>誰看得到？（作用域）</th><th>活多久？（生命週期）</th><th>沒給初值會怎樣？</th><th>常見陷阱</th></tr>
+          </thead>
+          <tbody>
+            <tr class="row-g">
+              <td class="law-name">創世神法則<small>Global 全域變數</small></td>
+              <td>所有函式的 <code>{ }</code> <b>外面</b></td>
+              <td>宣告之後的<b>所有函式</b>都看得到、都能改</td>
+              <td>程式啟動前就存在，到程式結束才消失</td>
+              <td>自動設為 <code>0</code></td>
+              <td>誰都能改 → 出 bug 時很難追是誰改的；迴圈計數器放全域會互相打架</td>
+            </tr>
+            <tr class="row-l">
+              <td class="law-name">異世界結界<small>Local 區域變數</small></td>
+              <td>函式（或任何區塊）的 <code>{ }</code> <b>裡面</b>，含函式參數</td>
+              <td><b>只有</b>那對 <code>{ }</code> 裡面看得到</td>
+              <td>進入時生成；遇到 <code>}</code> 或 <code>return</code> 就<b>灰飛煙滅</b></td>
+              <td>垃圾值（未定義行為）</td>
+              <td>以為下次呼叫時數值還在；以為改參數會改到呼叫端（傳值呼叫只給複本）</td>
+            </tr>
+            <tr class="row-sh">
+              <td class="law-name">替身遮蔽<small>Shadowing</small></td>
+              <td>內層又宣告了一個和外層<b>同名同姓</b>的變數</td>
+              <td>在內層範圍裡，這個名字<b>只指向替身</b>，外層本尊被擋住</td>
+              <td>跟著內層結界：結界關閉，替身就消失</td>
+              <td>看替身本身是哪種變數</td>
+              <td>改了半天只改到替身，本尊毫髮無傷；編譯器不會報錯（gcc 加 <code>-Wshadow</code> 才會警告）</td>
+            </tr>
+            <tr class="row-st">
+              <td class="law-name">異世界存檔點<small>static 靜態區域變數</small></td>
+              <td>函式 <code>{ }</code> 裡面，前面加 <code>static</code></td>
+              <td>跟區域變數一樣，<b>只有該函式</b>看得到</td>
+              <td>從程式開始活到結束；離開函式<b>不銷毀</b>，下次繼承上次的值</td>
+              <td>自動設為 <code>0</code>；初始化<b>一輩子只做一次</b></td>
+              <td>以為每次呼叫都會重新執行 <code>static int a = 100;</code> 的初始化</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="mnemonic"><b>口訣</b>：作用域問「<b>誰看得到</b>」，生命週期問「<b>活多久</b>」。<code>static</code> 只延長「活多久」，不改變「誰看得到」。找變數時，C 一律<b>由內往外</b>找，先找到誰就用誰——這就是替身能擋住本尊的原因。</div>
+</div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- ===== 第一章 ===== -->
+  <section class="panel active" id="panel-1">
+    <div class="v1">
+      <div class="canvas" id="canvas" aria-label="空間透視圖">
+        <svg class="links" id="links"></svg>
+        <canvas class="fx-canvas" id="fxCanvas"></canvas>
+        <div class="portal" id="portal"></div>
+        <div class="zone zone-g" data-key="zone-G" id="zoneG">
+          <div class="zhead">天空 <small>Global</small></div>
+          <div class="vars" id="varsG"></div>
+        </div>
+        <div class="zone zone-m off" data-key="zone-M" id="zoneM">
+          <div class="zhead">現世 <small id="mName">main()</small><span class="zstate" id="mState"></span></div>
+          <div class="vars" id="varsM"></div>
+        </div>
+        <div class="zone zone-f off" data-key="zone-F" id="zoneF">
+          <svg class="mcircle" id="mcircle" viewBox="-100 -100 200 200" aria-hidden="true">
+                <defs><path id="mcPath" d="M -80 0 A 80 80 0 1 1 80 0 A 80 80 0 1 1 -80 0"/></defs>
+                <g fill="none" stroke="#F97316">
+                  <circle r="96" stroke-width="2.5"/>
+                  <circle r="90" stroke-width="1" stroke-dasharray="2 5"/>
+                  <circle r="70" stroke-width="1.5"/>
+                  <polygon points="0,-68 58.9,34 -58.9,34" stroke-width="1.5"/>
+                  <polygon points="0,68 58.9,-34 -58.9,-34" stroke-width="1.5"/>
+                  <circle r="32" stroke-width="2"/>
+                </g>
+                <text fill="#EA580C" font-size="9.5" font-weight="700" letter-spacing="1.5"><textPath href="#mcPath">✦ LOCAL SCOPE ✦ 異世界結界 ✦ STACK FRAME ✦ 結界展開 ✦ RETURN ✦ 生命週期 ✦</textPath></text>
+                <text y="7" text-anchor="middle" fill="#EA580C" font-size="20" font-weight="800" font-family="monospace">{ }</text>
+              </svg>
+          <div class="zhead">異世界 <small id="fName">副函式</small><span class="zstate" id="fState"></span></div>
+          <div class="banner" id="banner"></div>
+          <div class="vars" id="varsF"></div>
+          <div class="crystal-area" id="crystal">
+            <div class="ch">static 存檔</div>
+            <div class="vars" id="varsS"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bubble-row">
+        <div class="narrator">旁白</div>
+        <div class="bubble" id="bubble"><div class="msg" id="simMsg"></div><div id="simLesson"></div></div>
+      </div>
+
+      <div class="card code-card">
+        <div class="code-h">
+          <b id="simTitle">程式碼</b>
+          <div class="dbg" role="toolbar" aria-label="逐步執行">
+            <button id="btnReset" class="d-reset" title="重置">重置</button>
+            <button id="btnPrev" title="上一步（←）">上一步</button>
+            <button id="btnNext" class="d-next" title="下一步（→）">下一步</button>
+            <button id="btnAuto" class="d-auto" title="自動播放">自動</button>
+          </div>
+          <div class="bar"><i id="stepBar"></i></div>
+        </div>
+        <div class="code sim-code" id="simCode"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">執行輸出</div>
+        <div class="console" id="simOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Panel 2 ===== -->
+  <section class="panel" id="panel-2">
+    <div class="story" id="mStory"></div>
+    <div class="m-grid">
+      <div class="card">
+        <div class="lock-note" id="mLock"></div>
+        <div class="code m-code" id="mCode"></div>
+      </div>
+      <div class="left-col">
+        <div class="card">
+          <div class="card-h"><span class="stepno">1</span> 預測 Bug 輸出<span class="sub">先別改，照原始程式碼想想看</span></div>
+          <div class="card-b">
+            <p class="q" id="mQ"></p>
+            <div class="opts" id="mOpts"></div>
+            <div class="fb" id="mQfb"></div>
+          </div>
+        </div>
+        <div class="card locked-card" id="step2Card">
+          <div class="card-h"><span class="stepno">2</span> 互動修改，修復 Bug</div>
+          <div class="card-b">
+            <p style="margin:0 0 10px;font-size:14px" id="mHow"></p>
+            <div class="run-row">
+              <button class="btn go" id="mRun">編譯並執行</button>
+              <button class="btn" id="mResetCode">還原程式碼</button>
+              <button class="btn" id="mHint">給我提示</button>
+            </div>
+            <div class="console" id="mOut" style="border-radius:10px"><span class="prompt">$ 等待編譯…</span></div>
+            <div class="fb" id="mRunFb"></div>
+            <div class="badge" id="mBadge"></div>
+            <div class="end-acts" id="mNext"></div>
+            <div class="hint-box" id="mHints"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Panel 3 ===== -->
+  <section class="panel" id="panel-3">
+    <div class="exam-grid">
+      <div class="card wheel-card">
+        <div style="font-weight:800;font-size:16px">助教抽考輪盤</div>
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <div class="wheel" id="wheel"></div>
+          <button class="wheel-center" id="spinBtn">開始<br>抽題</button>
+        </div>
+        <div class="picked" id="picked">按下中間按鈕，看看命運之輪選中哪一題！</div>
+        <div style="font-size:13px;color:var(--muted)">或手動切換題目練習：</div>
+        <div class="manual" id="manualBtns"></div>
+        <div class="card" style="width:100%;box-shadow:none">
+          <div class="card-h">5 分鐘現場改寫計時</div>
+          <div class="card-b timer">
+            <span class="clock" id="clock">05:00</span>
+            <button class="btn primary" id="tStart">開始</button>
+            <button class="btn" id="tReset">重設</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="examArea">
+        <div class="card exam-empty" id="examEmpty">
+          <div class="big"></div>
+          <p>還沒抽題喔！轉一下輪盤，或在左邊手動選一題。</p>
+        </div>
+        <div id="examBody" style="display:none">
+          <div class="card card-b exam-head">
+            <span style="font-size:30px" id="exIcon"></span>
+            <div><h2 id="exTitle"></h2><div style="color:var(--muted);font-size:13.5px" id="exSub"></div></div>
+            <button class="btn copy-btn" id="copyBtn" style="margin-left:auto">一鍵複製起始程式碼（貼到你的 Compiler）</button>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-h">起始程式碼（有 Bug 的原版）</div>
+              <div class="code exam-code" id="exCode"></div>
+            </div>
+            <div class="card">
+              <div class="card-h">邊改邊說檢核提示卡<span class="sub">講到一點就打勾</span></div>
+              <div class="card-b">
+                <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">在助教面前改程式時，要一邊<b>說出</b>下面這些重點。這裡不給答案程式碼，留給你自己想！</p>
+                <ul class="checklist" id="exChecks"></ul>
+                <div class="fb info show" style="margin-top:12px" id="exTip"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<footer>C 語言變數作用域互動教練：轉生異世界篇 ・ 單一檔案離線可用 ・ 模擬結果依照標準 C 語意設計</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   共用小工具
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const R = String.raw;
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const KW = new Set(["int", "void", "return", "static", "for", "if", "else", "while", "char", "float", "double", "const"]);
+
+// 簡易 C 語法上色
+function hl(line) {
+  const re = /(\/\/.*$)|("(?:\\.|[^"\\])*")|(#\s*include\s*<[^>]*>)|([A-Za-z_]\w*)|(\d+)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    if (m[1]) out += `<span class="tk-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-pre">${esc(m[3])}</span>`;
+    else if (m[4]) {
+      if (KW.has(m[4])) out += `<span class="tk-kw">${m[4]}</span>`;
+      else if (line[re.lastIndex] === "(") out += `<span class="tk-fn">${m[4]}</span>`;
+      else out += esc(m[4]);
+    } else if (m[5]) out += `<span class="tk-num">${m[5]}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+
+function scrollCodeTo(box, lineEl) {
+  if (!lineEl) return;
+  const top = lineEl.offsetTop - box.clientHeight / 2 + lineEl.offsetHeight / 2;
+  box.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+}
+
+/* =========================================================
+   速查卡 & 分頁
+   ========================================================= */
+const CHAPTERS = [
+  { tab: "1", name: "第一章｜異世界透視鏡" },
+  { tab: "2", name: "第二章｜抓蟲實戰訓練" },
+  { tab: "3", name: "第三章｜助教抽考輪盤" }
+];
+let activeTab = "1";
+
+function setSidebar(open) {
+  $("#sidebar").classList.toggle("open", open);
+  $("#scrim").classList.toggle("open", open);
+  const h = $("#hamb");
+  h.classList.toggle("open", open);
+  h.setAttribute("aria-expanded", open);
+  h.setAttribute("aria-label", open ? "收合導覽選單" : "開啟導覽選單");
+  $("#sidebar").setAttribute("aria-hidden", !open);
+}
+function setCheat(open) { $("#cheatModal").classList.toggle("open", open); }
+$("#hamb").addEventListener("click", () => setSidebar(!$("#sidebar").classList.contains("open")));
+$("#scrim").addEventListener("click", () => setSidebar(false));
+$("#cheatClose").addEventListener("click", () => setCheat(false));
+$("#cheatModal").addEventListener("click", e => { if (e.target.id === "cheatModal") setCheat(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { setSidebar(false); setCheat(false); } });
+
+function goTab(t) {
+  activeTab = t;
+  $$(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t));
+  if (t !== "1") stopAuto();
+  if (t === "1") requestAnimationFrame(drawLinks);
+  renderNav();
+}
+function renderNav() {
+  let h = "";
+  CHAPTERS.forEach(c => {
+    h += `<button class="sb-ch ${activeTab === c.tab ? "on" : ""}" data-tab="${c.tab}">${c.name}</button>`;
+    if (c.tab === "1") h += SCRIPTS.map((sc, i) => `<button class="sb-item ${activeTab === "1" && curScript === i ? "on" : ""}" data-tab="1" data-s="${i}">${sc.name}</button>`).join("");
+    if (c.tab === "2") h += Object.values(MISSIONS).map(m => `<button class="sb-item ${activeTab === "2" && curM === m.key ? "on" : ""}" data-tab="2" data-m="${m.key}">${m.title}${mProg[m.key].solved ? "（已修復）" : ""}</button>`).join("");
+  });
+  h += `<div class="sb-sep"></div><button class="sb-ch" data-cheat="1">轉生異世界變數法則速查卡</button>`;
+  $("#sbNav").innerHTML = h;
+  const ch = CHAPTERS.find(c => c.tab === activeTab).name;
+  const sub = activeTab === "1" ? SCRIPTS[curScript].name : (activeTab === "2" ? MISSIONS[curM].title : "");
+  $("#crumb").textContent = sub ? ch + " ／ " + sub : ch;
+}
+$("#sbNav").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.cheat) { setSidebar(false); setCheat(true); return; }
+  if (b.dataset.s !== undefined) { stopAuto(); curScript = +b.dataset.s; idx = 0; lastIdx = -1; renderSim(); }
+  if (b.dataset.m) { curM = b.dataset.m; renderMission(); }
+  goTab(b.dataset.tab);
+  setSidebar(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* =========================================================
+   分頁 1：異世界透視鏡（單步模擬器）
+   ========================================================= */
+const V = (n, v, kind) => ({ n, v, kind });
+const setv = (arr, n, v) => { const x = arr.find(z => z.n === n); if (x) x.v = v; };
+const killAll = arr => arr.forEach(v => { v.dying = true; });
+
+// 把「步驟操作」轉成每一步的完整快照，方便上一步／重置
+function build(steps) {
+  const s = { G: [], M: { on: false, vars: [] }, F: { on: false, name: "", vars: [] }, S: [], banner: null, link: null, end: false };
+  return steps.map(st => {
+    s.M.vars = s.M.vars.filter(v => !v.dying);
+    s.F.vars = s.F.vars.filter(v => !v.dying);
+    if (st.fn) st.fn(s);
+    return { line: st.line || 0, fx: st.fx || "", msg: st.msg || "", out: st.out || null, st: JSON.parse(JSON.stringify(s)) };
+  });
+}
+
+const SCRIPTS = [
+  {
+    id: 1, icon: "", name: "任務一：靈魂分身", sub: "傳值呼叫 Call by Value", accent: "#F97316",
+    code: R`#include <stdio.h>
+
+void squarTwoInt(int b0);   // 函式原型
+
+int main(void) {
+    int b0 = 26;
+    squarTwoInt(b0);
+    printf("main: b0 = %d\n", b0);
+    return 0;
+}
+
+void squarTwoInt(int b0) {
+    b0 = b0 * b0;
+    printf("squarTwoInt: b0 = %d\n", b0);
+}`,
+    lesson: "<b>重點</b>：傳值呼叫只會把「值」抄一份給參數。參數是異世界新生成的分身，怎麼改都碰不到 main 的本體；函式結束，分身就灰飛煙滅。",
+    steps: [
+      { line: 0, msg: "按「<b>下一步</b>」開始逐行執行。C 程式一律從 <code>main()</code> 開始跑！" },
+      { line: 5, msg: "進入 <code>main()</code>：<b>現世結界</b>開啟。", fn: s => { s.M.on = true; } },
+      { line: 6, msg: "在現世結界宣告區域變數 <code>b0 = 26</code>。它只屬於 main，別的函式看不到。", fn: s => s.M.vars.push(V("b0", 26, "local")) },
+      { line: 7, msg: "呼叫 <code>squarTwoInt(b0)</code>：只把 b0 的<b>「值」26</b> 抄一份寄過去，不是把 b0 本人送過去。" },
+      { fx: "open", line: 12, msg: "<b>異世界結界開啟！</b>參數 <code>int b0</code> 是在異世界新生成的<b>靈魂分身</b>，拿到 26。名字一樣，但和 main 的 b0 是兩個不同的記憶體格子。", fn: s => { s.F.on = true; s.F.name = "squarTwoInt(int b0)"; s.F.vars.push(V("b0", 26, "param")); } },
+      { line: 13, msg: "分身 b0 = 26 × 26 = <b>676</b>。看右邊：只有橘色結界裡的 b0 變了，main 的 b0 紋風不動。", fn: s => setv(s.F.vars, "b0", 676) },
+      { line: 14, msg: "印出異世界裡分身的值。", out: "squarTwoInt: b0 = 676" },
+      { fx: "close", line: 15, msg: "遇到 <code>}</code>：異世界結界關閉，分身 b0 <b>灰飛煙滅</b>，676 也跟著消失。", fn: s => killAll(s.F.vars) },
+      { line: 8, msg: "回到現世。main 的 b0 依然是 <b>26</b>——傳值呼叫只送出複本，函式改不到你的本體。", out: "main: b0 = 26", fn: s => { s.F.on = false; s.F.name = ""; } },
+      { line: 9, msg: "<code>return 0;</code> 準備離開 main。" },
+      { line: 10, msg: "main 的 <code>}</code>：現世結界關閉，b0 也銷毀，程式結束。", fn: s => { killAll(s.M.vars); s.M.on = false; s.end = true; } }
+    ]
+  },
+  {
+    id: 2, icon: "", name: "任務二：修改創世神法則", sub: "Global 全服共用", accent: "#3B82F6",
+    code: R`#include <stdio.h>
+
+int b0 = 26;   // 創世神法則：全域變數
+
+void squarTwoInt(void);
+
+int main(void) {
+    printf("before: b0 = %d\n", b0);
+    squarTwoInt();
+    printf("after:  b0 = %d\n", b0);
+    return 0;
+}
+
+void squarTwoInt(void) {
+    b0 = b0 * b0;   // 沒有宣告，直接用天上的 b0
+}`,
+    lesson: "<b>重點</b>：函式裡找不到某個名字時，C 會<b>往外</b>找到全域變數。全域變數全服共用，任何函式都能直接改寫，而且改了就是永久生效。",
+    steps: [
+      { line: 0, msg: "按「<b>下一步</b>」開始。這次天上有一條<b>創世神法則</b>。" },
+      { line: 3, msg: "全域變數 <code>b0 = 26</code> 宣告在所有 <code>{ }</code> 外面——程式一啟動、main 還沒開始前它就已經存在，全服所有函式抬頭都看得到。", fn: s => s.G.push(V("b0", 26, "global")) },
+      { line: 7, msg: "進入 <code>main()</code>，現世結界開啟。注意：main 裡面<b>沒有</b>宣告自己的 b0。", fn: s => { s.M.on = true; } },
+      { line: 8, msg: "main 要讀 b0：結界裡找不到 → 往外找 → 找到天上的 b0 = 26。", out: "before: b0 = 26", fn: s => { s.link = { from: "zone-M", to: "G:b0", type: "reach", label: "抬頭讀取" }; } },
+      { line: 9, msg: "呼叫 <code>squarTwoInt()</code>，這次<b>沒有傳任何參數</b>。", fn: s => { s.link = null; } },
+      { fx: "open", line: 14, msg: "異世界結界開啟。裡面<b>沒有宣告任何變數</b>，空空如也。", fn: s => { s.F.on = true; s.F.name = "squarTwoInt(void)"; } },
+      { fx: "global", line: 15, msg: "<code>b0 = b0 * b0;</code> 異世界裡找不到 b0 → 往外找到天上的創世神 b0，<b>直接改寫</b>成 676！", fn: s => { setv(s.G, "b0", 676); s.link = { from: "zone-F", to: "G:b0", type: "reach", label: "直接改寫天空！" }; } },
+      { fx: "close", line: 16, msg: "異世界結界關閉。裡面本來就沒有區域變數，沒東西可銷毀——但天上的 b0 已經被<b>永久</b>改成 676。", fn: s => { s.F.on = false; s.F.name = ""; s.link = null; } },
+      { line: 10, msg: "回到 main，再讀一次天上的 b0：變成 <b>676</b> 了！全域變數是全服共用的。", out: "after:  b0 = 676" },
+      { line: 11, msg: "<code>return 0;</code>" },
+      { line: 12, msg: "main 結束，程式結束。全域變數到這時才消失。", fn: s => { s.M.on = false; s.end = true; } }
+    ]
+  },
+  {
+    id: 3, icon: "", name: "任務三：「替身」遮蔽陷阱", sub: "Shadowing 同名同姓", accent: "#8B5CF6",
+    code: R`#include <stdio.h>
+
+int b0 = 26;   // 天上的本尊（全域）
+
+void squarTwoInt(int b0);
+
+int main(void) {
+    squarTwoInt(b0);
+    printf("main: b0 = %d\n", b0);
+    return 0;
+}
+
+void squarTwoInt(int b0) {   // 參數和全域同名 = 召喚替身
+    b0 = b0 * b0;
+    printf("squarTwoInt: b0 = %d\n", b0);
+}`,
+    lesson: "<b>重點</b>：內層宣告了和外層同名的變數，就會召喚「替身」。C 找變數是由內往外，先碰到替身就停了，所以結界內的所有操作都只改到替身，天上本尊毫髮無傷。",
+    steps: [
+      { line: 0, msg: "按「<b>下一步</b>」開始。小心，這個任務有<b>替身</b>出沒！" },
+      { line: 3, msg: "天上的本尊：全域變數 <code>b0 = 26</code>。", fn: s => s.G.push(V("b0", 26, "global")) },
+      { line: 7, msg: "進入 <code>main()</code>，現世結界開啟。", fn: s => { s.M.on = true; } },
+      { line: 8, msg: "main 沒有自己的 b0，所以這裡的 b0 指的是<b>天上本尊</b>。把它的值 26 傳出去。", fn: s => { s.link = { from: "zone-M", to: "G:b0", type: "reach", label: "讀取本尊" }; } },
+      { fx: "open shadow", line: 13, msg: "<b>替身啟動！</b>參數也叫 <code>b0</code>，和天上本尊同名同姓。從現在起，在這個結界裡寫「b0」都只會指到替身，天上的本尊被擋住了！", fn: s => { s.F.on = true; s.F.name = "squarTwoInt(int b0)"; s.F.vars.push(V("b0", 26, "shadow")); s.G[0].shadowed = true; s.banner = "替身啟動！遮蔽天上的 b0"; s.link = { from: "F:b0", to: "G:b0", type: "shadow", label: "替身遮蔽" }; } },
+      { line: 14, msg: "替身 b0 = 26 × 26 = <b>676</b>。天上本尊<b>毫髮無傷</b>，仍然是 26。", fn: s => setv(s.F.vars, "b0", 676) },
+      { line: 15, msg: "印出的是<b>替身</b>的值。", out: "squarTwoInt: b0 = 676" },
+      { fx: "close", line: 16, msg: "結界關閉，替身灰飛煙滅，遮蔽解除，天上本尊重見天日。", fn: s => { killAll(s.F.vars); s.G[0].shadowed = false; s.banner = null; s.link = null; } },
+      { line: 9, msg: "回到 main，讀到的是本尊：仍然是 <b>26</b>。替身做的一切都沒有留下來。", out: "main: b0 = 26", fn: s => { s.F.on = false; s.F.name = ""; } },
+      { line: 10, msg: "<code>return 0;</code>" },
+      { line: 11, msg: "main 結束，程式結束。", fn: s => { s.M.on = false; s.end = true; } }
+    ]
+  },
+  {
+    id: 4, icon: "", name: "任務四：異世界存檔點", sub: "static 靜態區域變數", accent: "#F59E0B",
+    code: R`#include <stdio.h>
+
+void funcstatic(void);
+
+int main(void) {
+    funcstatic();
+    funcstatic();
+    funcstatic();
+    return 0;
+}
+
+void funcstatic(void) {
+    static int a = 100;   // 存檔點：初始化只做一次
+    a += 200;
+    printf("a = %d\n", a);
+}`,
+    lesson: "<b>重點</b>：<code>static</code> 區域變數保有隱私（只有這個函式看得到），但離開結界不會銷毀；初始化那行一輩子只生效一次，之後每次進來都繼承上次的值。",
+    steps: [
+      { line: 0, msg: "按「<b>下一步</b>」開始。觀察金色的<b>存檔水晶</b>怎麼活下來。" },
+      { line: 5, msg: "進入 <code>main()</code>，現世結界開啟。這個任務沒有全域變數。", fn: s => { s.M.on = true; } },
+      { line: 6, msg: "<b>第 1 次</b>呼叫 <code>funcstatic()</code>。" },
+      { fx: "open", line: 12, msg: "異世界結界開啟（第 1 次傳送）。", fn: s => { s.F.on = true; s.F.name = "funcstatic()・第 1 次傳送"; } },
+      { fx: "crystal", line: 13, msg: "<code>static int a = 100;</code>：在結界裡設下<b>存檔水晶</b>，a = 100。<br><small style='color:var(--muted)'>（嚴格來說，static 變數在程式啟動時就配置好並完成初始化；這行的初始化「一輩子只算一次」。）</small>", fn: s => s.S.push({ n: "a", v: 100, kind: "static", sleeping: false }) },
+      { line: 14, msg: "<code>a += 200</code> → a = <b>300</b>。", fn: s => setv(s.S, "a", 300) },
+      { line: 15, msg: "印出 a。", out: "a = 300" },
+      { fx: "close save", line: 16, msg: "結界關閉……但 a <b>沒有消失</b>！它化為金色存檔水晶，帶著 300 沉睡，等待下次傳送。", fn: s => { s.F.on = false; s.F.name = ""; s.S[0].sleeping = true; } },
+      { line: 7, msg: "<b>第 2 次</b>呼叫 <code>funcstatic()</code>。" },
+      { fx: "open wake", line: 12, msg: "結界再次開啟，存檔水晶<b>甦醒</b>：a 繼承上次的 300！", fn: s => { s.F.on = true; s.F.name = "funcstatic()・第 2 次傳送"; s.S[0].sleeping = false; } },
+      { line: 13, msg: "這行初始化<b>直接跳過</b>——存檔點只在第一次建立，a <b>不會</b>被重設回 100。" },
+      { line: 14, msg: "從 300 繼續累加：a = <b>500</b>。", fn: s => setv(s.S, "a", 500) },
+      { line: 15, msg: "印出 a。", out: "a = 500" },
+      { fx: "close save", line: 16, msg: "結界關閉，水晶帶著 500 再度沉睡。", fn: s => { s.F.on = false; s.F.name = ""; s.S[0].sleeping = true; } },
+      { line: 8, msg: "<b>第 3 次</b>呼叫 <code>funcstatic()</code>。" },
+      { fx: "open wake", line: 12, msg: "結界開啟，水晶甦醒：a = 500。", fn: s => { s.F.on = true; s.F.name = "funcstatic()・第 3 次傳送"; s.S[0].sleeping = false; } },
+      { line: 13, msg: "初始化照樣跳過。" },
+      { line: 14, msg: "a = <b>700</b>。", fn: s => setv(s.S, "a", 700) },
+      { line: 15, msg: "印出 a。", out: "a = 700" },
+      { fx: "close save", line: 16, msg: "結界關閉，水晶帶著 700 沉睡。", fn: s => { s.F.on = false; s.F.name = ""; s.S[0].sleeping = true; } },
+      { line: 9, msg: "<code>return 0;</code>" },
+      { line: 10, msg: "main 結束、整個程式結束時，存檔水晶才真正消失。", fn: s => { s.M.on = false; s.S.forEach(c => { c.dying = true; }); s.end = true; } }
+    ]
+  }
+];
+SCRIPTS.forEach(sc => { sc.lines = sc.code.split("\n"); sc.snaps = build(sc.steps); });
+
+let curScript = 0, idx = 0, autoTimer = null, lastIdx = -1;
+
+function renderScriptBtns() { renderNav(); }
+
+const TAG = { global: "創世神本尊", local: "main 區域變數", param: "參數（分身）", shadow: "替身", static: "static 存檔水晶" };
+
+function varCard(v, zoneKey, prevMap) {
+  const key = zoneKey + ":" + v.n;
+  const prev = prevMap ? prevMap[key] : undefined;
+  const cls = ["var", "k-" + v.kind];
+  if (v.dying) cls.push("dying");
+  else if (prev === undefined && prevMap) cls.push("born");
+  else if (prev !== undefined && prev !== v.v) cls.push("flash");
+  if (v.shadowed) cls.push("shadowed");
+  if (v.sleeping) cls.push("sleeping");
+  let tag = TAG[v.kind];
+  if (v.kind === "static" && v.sleeping) tag = "沉睡保存中";
+  return `<div class="${cls.join(" ")}" data-key="${key}">
+    <div class="vtag">${tag}</div>
+    <div class="vname">int <b>${v.n}</b></div>
+    <div class="vval">${v.v}</div>
+    ${v.shadowed ? `<div class="blocked">被替身遮蔽，結界內看不到我</div><div class="shield"></div>` : ""}
+  </div>`;
+}
+
+function valueMap(st) {
+  const m = {};
+  st.G.forEach(v => { if (!v.dying) m["G:" + v.n] = v.v; });
+  st.M.vars.forEach(v => { if (!v.dying) m["M:" + v.n] = v.v; });
+  st.F.vars.forEach(v => { if (!v.dying) m["F:" + v.n] = v.v; });
+  st.S.forEach(v => { if (!v.dying) m["S:" + v.n] = v.v; });
+  return m;
+}
+
+function renderSim() {
+  const sc = SCRIPTS[curScript];
+  const snap = sc.snaps[idx];
+  const st = snap.st;
+  const prevMap = idx > 0 ? valueMap(sc.snaps[idx - 1].st) : null;
+  const prevSt = idx > 0 ? sc.snaps[idx - 1].st : null;
+  const forward = idx === lastIdx + 1;
+  lastIdx = idx;
+
+  // 程式碼
+  $("#simTitle").textContent = sc.name;
+  const box = $("#simCode");
+  box.innerHTML = sc.lines.map((l, i) =>
+    `<div class="ln ${snap.line === i + 1 ? "cur" : ""}"><span class="no">${i + 1}</span><span class="src">${hl(l) || " "}</span></div>`).join("");
+  scrollCodeTo(box, $(".ln.cur", box));
+
+  // 控制列
+  const total = sc.snaps.length - 1;
+  $("#stepBar").style.width = (idx / total * 100) + "%";
+  $("#btnPrev").disabled = idx === 0;
+  $("#btnNext").disabled = idx === total;
+  if (idx === total) stopAuto();
+
+  // 旁白
+  const msg = $("#simMsg");
+  msg.innerHTML = snap.msg;
+  const bub = $("#bubble");
+  bub.classList.remove("pop"); void bub.offsetWidth; bub.classList.add("pop");
+  const isLast = curScript === SCRIPTS.length - 1;
+  $("#simLesson").innerHTML = st.end ? `<div class="lesson"><b>任務完成！</b><br>${sc.lesson}</div>
+    <div class="end-acts">
+      <button class="act-btn" data-end="replay">再看一次</button>
+      <button class="act-btn primary" data-end="next">${isLast ? "前往第二章" : "下一任務：" + SCRIPTS[curScript + 1].name.replace(/^任務.：/, "")}</button>
+    </div>` : "";
+
+  // Console
+  const outs = sc.snaps.slice(0, idx + 1).map((s, i) => ({ t: s.out, i })).filter(o => o.t);
+  $("#simOut").innerHTML = `<span class="prompt">$ ./a.out</span>\n` +
+    outs.map(o => `<span class="${o.i === idx ? "new" : ""}">${esc(o.t)}</span>`).join("\n") +
+    (st.end ? `\n<span class="prompt">[程式結束，回傳值 0]</span>` : "");
+
+  // 天空
+  $("#varsG").innerHTML = st.G.length ? st.G.map(v => varCard(v, "G", prevMap)).join("") :
+    `<span class="empty">（沒有全域變數）</span>`;
+
+  // 現世
+  const zm = $("#zoneM");
+  zm.classList.toggle("off", !st.M.on);
+  $("#mState").textContent = st.M.on ? "結界開啟中" : (st.end ? "已關閉" : "尚未開啟");
+  $("#varsM").innerHTML = st.M.vars.length ? st.M.vars.map(v => varCard(v, "M", prevMap)).join("") :
+    `<span class="empty">${st.M.on ? "（沒有區域變數）" : "（尚未開啟）"}</span>`;
+
+  // 異世界
+  const zf = $("#zoneF");
+  const fOnVisual = st.F.on || st.F.vars.some(v => v.dying);
+  zf.classList.toggle("off", !fOnVisual);
+  zf.classList.toggle("f-open", st.F.on && !/close/.test(snap.fx));
+  const mc = $("#mcircle");
+  mc.classList.remove("in", "out");
+  void mc.getBoundingClientRect();
+  if (forward && fxOn && /open/.test(snap.fx)) mc.classList.add("in");
+  if (forward && fxOn && /close/.test(snap.fx)) mc.classList.add("out");
+  $("#fName").textContent = st.F.name ? st.F.name : "副函式";
+  $("#fState").textContent = st.F.on ? "結界開啟中" : (st.F.vars.some(v => v.dying) ? "結界關閉中…" : "結界關閉");
+  $("#varsF").innerHTML = st.F.vars.length ? st.F.vars.map(v => varCard(v, "F", prevMap)).join("") :
+    (st.S.length ? "" : `<span class="empty">${st.F.on ? "（沒有區域變數）" : "（呼叫時開啟）"}</span>`);
+
+  // 存檔水晶
+  $("#crystal").classList.toggle("show", st.S.length > 0);
+  $("#varsS").innerHTML = st.S.map(v => varCard(v, "S", prevMap)).join("");
+
+  // 替身橫幅
+  const bn = $("#banner");
+  const showBanner = !!st.banner;
+  const wasBanner = prevSt && prevSt.banner;
+  bn.textContent = st.banner || "";
+  bn.classList.toggle("show", showBanner);
+  if (showBanner && !wasBanner) { bn.style.animation = "none"; void bn.offsetWidth; bn.style.animation = ""; }
+
+  requestAnimationFrame(drawLinks);
+  setTimeout(drawLinks, 520);
+  if (forward && snap.fx) requestAnimationFrame(() => playFx(snap.fx, st));
+}
+
+function drawLinks() {
+  const svg = $("#links");
+  const wrap = $("#canvas");
+  svg.innerHTML = "";
+  if (activeTab !== "1") return;
+  const st = SCRIPTS[curScript].snaps[idx].st;
+  const L = st.link;
+  if (!L) return;
+  const a = wrap.querySelector(`[data-key="${L.from}"]`);
+  const b = wrap.querySelector(`[data-key="${L.to}"]`);
+  if (!a || !b) return;
+  const W = wrap.getBoundingClientRect();
+  const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  if (!W.width) return;
+  svg.setAttribute("width", W.width);
+  svg.setAttribute("height", W.height);
+  svg.setAttribute("viewBox", `0 0 ${W.width} ${W.height}`);
+  const x2 = rb.right - W.left + 8, y2 = rb.top + rb.height / 2 - W.top;
+  let x1, y1;
+  if (L.from.startsWith("zone-")) { x1 = ra.left - W.left + 10; y1 = ra.top - W.top + ra.height * .6; }
+  else { x1 = ra.left - W.left - 2; y1 = ra.top + ra.height / 2 - W.top; }
+  const color = L.type === "shadow" ? "#8B5CF6" : "#3B82F6";
+  const midX = (x1 + x2) / 2;
+  const d = `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
+  const lx = midX, ly = (y1 + y2) / 2;
+  const tw = L.label.length * 12 + 16;
+  svg.innerHTML = `
+    <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="${color}" style="stroke:none;animation:none"/></marker></defs>
+    <path d="${d}" stroke="${color}" marker-end="url(#arr)"/>
+    <g class="lbl"><rect x="${lx - tw / 2}" y="${ly - 14}" width="${tw}" height="28" rx="14" fill="#120d0a" stroke="${color}"/>
+    <text x="${lx}" y="${ly + 5}" text-anchor="middle" fill="${color}">${esc(L.label)}</text></g>`;
+}
+window.addEventListener("resize", () => requestAnimationFrame(drawLinks));
+
+$("#simLesson").addEventListener("click", e => {
+  const b = e.target.closest("[data-end]");
+  if (!b) return;
+  stopAuto();
+  if (b.dataset.end === "replay") {
+    idx = 0; lastIdx = -1; renderSim();
+  } else if (curScript < SCRIPTS.length - 1) {
+    curScript++; idx = 0; lastIdx = -1; renderSim(); renderNav();
+  } else {
+    curM = "A"; renderMission(); goTab("2");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function next() { const t = SCRIPTS[curScript].snaps.length - 1; if (idx < t) { idx++; renderSim(); } }
+function prev() { if (idx > 0) { idx--; renderSim(); } }
+function stopAuto() { clearInterval(autoTimer); autoTimer = null; $("#btnAuto").textContent = "自動"; }
+$("#btnNext").addEventListener("click", () => { stopAuto(); next(); });
+$("#btnPrev").addEventListener("click", () => { stopAuto(); prev(); });
+$("#btnReset").addEventListener("click", () => { stopAuto(); idx = 0; renderSim(); });
+$("#btnAuto").addEventListener("click", () => {
+  if (autoTimer) { stopAuto(); return; }
+  const t = SCRIPTS[curScript].snaps.length - 1;
+  if (idx === t) { idx = 0; renderSim(); }
+  $("#btnAuto").textContent = "暫停";
+  autoTimer = setInterval(next, 1800);
+});
+document.addEventListener("keydown", e => {
+  if (activeTab !== "1" || document.getElementById("welcome")) return;
+  if (e.target.matches("input,textarea,select")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); stopAuto(); next(); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); stopAuto(); prev(); }
+});
+
+/* =========================================================
+   沉浸特效引擎（粒子 + 傳送門 + Web Audio 合成音效，全部離線）
+   ========================================================= */
+let fxOn = true, sfxOn = true;
+try {
+  const a = localStorage.getItem("isekai-fx"), b = localStorage.getItem("isekai-sfx");
+  if (a !== null) fxOn = a === "1";
+  else if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) fxOn = false;
+  if (b !== null) sfxOn = b === "1";
+} catch (e) { /* 預覽環境不能存設定也沒關係 */ }
+
+function renderFxBtns() {
+  $("#fxBtn").textContent = "特效：" + (fxOn ? "開" : "關");
+  $("#fxBtn").classList.toggle("off", !fxOn);
+  $("#sfxBtn").textContent = "音效：" + (sfxOn ? "開" : "關");
+  $("#sfxBtn").classList.toggle("off", !sfxOn);
+  document.body.classList.toggle("nofx", !fxOn);
+}
+$("#fxBtn").addEventListener("click", () => {
+  fxOn = !fxOn; renderFxBtns();
+  try { localStorage.setItem("isekai-fx", fxOn ? "1" : "0"); } catch (e) {}
+  toast(fxOn ? "特效已開啟" : "特效已關閉（適合投影或電腦比較慢的時候）");
+});
+$("#sfxBtn").addEventListener("click", () => {
+  sfxOn = !sfxOn; renderFxBtns();
+  try { localStorage.setItem("isekai-sfx", sfxOn ? "1" : "0"); } catch (e) {}
+  if (sfxOn) SFX.play("chime");
+});
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+const SFX = {
+  ctx: null, out: null,
+  ac() {
+    if (!sfxOn) return null;
+    try {
+      if (!this.ctx) {
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (!A) return null;
+        this.ctx = new A();
+        this.out = this.ctx.createGain();
+        this.out.gain.value = .8;
+        this.out.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume();
+      return this.ctx;
+    } catch (e) { return null; }
+  },
+  tone(f, t, dur, { type = "sine", vol = .1, to = null, attack = .01 } = {}) {
+    const c = this.ctx, t0 = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(this.out);
+    o.start(t0); o.stop(t0 + dur + .05);
+  },
+  noise(t, dur, { vol = .08, from = 400, to = 3000, q = 1.2 } = {}) {
+    const c = this.ctx, t0 = c.currentTime + t, len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+    bp.frequency.setValueAtTime(from, t0);
+    bp.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .3);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    src.connect(bp).connect(g).connect(this.out);
+    src.start(t0); src.stop(t0 + dur + .05);
+  },
+  play(name) {
+    if (!this.ac()) return;
+    if (name === "open") {          // 傳送門：低音上揚 + 風聲 + 魔法琶音
+      this.tone(110, 0, 1.0, { vol: .12, to: 260 });
+      this.noise(0, .9, { vol: .12, from: 250, to: 4000 });
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, .1 + i * .07, .7, { type: "triangle", vol: .06 }));
+      this.tone(2093, .55, 1.1, { vol: .035 });
+    } else if (name === "close") {  // 結界崩解：風聲下墜 + 下行音 + 玻璃碎片
+      this.noise(0, .8, { vol: .12, from: 4000, to: 180 });
+      [1319, 988, 784, 587, 440].forEach((f, i) => this.tone(f, i * .07, .45, { type: "triangle", vol: .05 }));
+      for (let i = 0; i < 7; i++) this.tone(rnd(2600, 4800), rnd(.04, .45), .16, { vol: .03, attack: .003 });
+    } else if (name === "shadow") { // 替身：不和諧低音
+      this.tone(110, 0, 1.3, { type: "sawtooth", vol: .05, to: 73 });
+      this.tone(116.5, 0, 1.3, { type: "sawtooth", vol: .045, to: 77 });
+      this.noise(0, .6, { vol: .07, from: 2000, to: 150 });
+    } else if (name === "zap") {    // 改寫天空：雷擊
+      this.tone(1400, 0, .25, { type: "square", vol: .045, to: 180 });
+      this.noise(0, .3, { vol: .1, from: 5000, to: 600, q: .7 });
+      this.tone(880, .15, .5, { vol: .05 });
+    } else if (name === "chime") {  // 水晶生成
+      [1568, 2349, 3136].forEach((f, i) => this.tone(f, i * .09, 1.4, { vol: .055, attack: .005 }));
+    } else if (name === "save") {   // 存檔完成
+      [1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, i * .1, .9, { vol: .05, attack: .005 }));
+    } else if (name === "wake") {   // 讀取存檔
+      [2093, 1568, 2637].forEach((f, i) => this.tone(f, .5 + i * .08, 1.0, { vol: .045, attack: .005 }));
+    }
+  }
+};
+
+const FX = {
+  parts: [], running: false, last: 0, W: 0, H: 0, cv: null, g: null,
+  size() {
+    if (!this.cv) { this.cv = $("#fxCanvas"); this.g = this.cv.getContext("2d"); }
+    const r = $("#canvas").getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    this.W = r.width; this.H = r.height;
+    const w = Math.round(r.width * d), h = Math.round(r.height * d);
+    if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+    this.cv.style.width = r.width + "px"; this.cv.style.height = r.height + "px";
+    this.g.setTransform(d, 0, 0, d, 0, 0);
+  },
+  add(p) {
+    this.parts.push(Object.assign({ age: 0, vx: 0, vy: 0, grav: 0, drag: 0, rot: 0, vr: 0, size: 3, color: "#F97316" }, p));
+    if (!this.running) { this.running = true; this.last = performance.now(); requestAnimationFrame(t => this.tick(t)); }
+  },
+  tick(t) {
+    const dt = Math.min(.05, (t - this.last) / 1000); this.last = t;
+    const g = this.g;
+    g.clearRect(0, 0, this.W, this.H);
+    this.parts = this.parts.filter(p => {
+      p.age += dt;
+      if (p.age >= p.life) return false;
+      const dr = Math.max(0, 1 - p.drag * dt);
+      p.vx *= dr; p.vy *= dr; p.vy += p.grav * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      const k = p.age / p.life, a = k < .12 ? k / .12 : 1 - (k - .12) / .88;
+      g.save();
+      g.globalAlpha = Math.max(0, a);
+      g.translate(p.x, p.y); g.rotate(p.rot);
+      g.fillStyle = p.color; g.strokeStyle = p.color;
+      if (p.shape === "spark") {
+        g.shadowColor = p.color; g.shadowBlur = 8;
+        g.beginPath(); g.arc(0, 0, p.size, 0, Math.PI * 2); g.fill();
+      } else if (p.shape === "star") {
+        const s = p.size * 2.2;
+        g.shadowColor = p.color; g.shadowBlur = 10;
+        g.beginPath();
+        for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .3 : s, an = i * Math.PI / 4; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); }
+        g.closePath(); g.fill();
+      } else if (p.shape === "shard") {
+        g.globalAlpha = Math.max(0, a) * .8;
+        g.beginPath(); p.poly.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+        g.fillStyle = "rgba(255,237,213,.85)"; g.fill();
+        g.lineWidth = 1.5; g.stroke();
+      } else if (p.shape === "ring") {
+        const e = 1 - Math.pow(1 - k, 3);
+        g.lineWidth = Math.max(.5, (1 - k) * 7);
+        g.shadowColor = p.color; g.shadowBlur = 14;
+        g.beginPath(); g.arc(0, 0, p.r0 + (p.r1 - p.r0) * e, 0, Math.PI * 2); g.stroke();
+      } else if (p.shape === "dust") {
+        g.globalAlpha = Math.max(0, a) * .5;
+        g.beginPath(); g.arc(0, 0, p.size * (1 + k * 2.5), 0, Math.PI * 2); g.fill();
+      } else if (p.shape === "text") {
+        g.font = `900 ${p.size}px ${getComputedStyle(document.body).fontFamily}`;
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.lineWidth = 4; g.strokeStyle = "#0a0807"; g.strokeText(p.text, 0, 0);
+        g.fillText(p.text, 0, 0);
+      } else if (p.shape === "bolt") {
+        g.rotate(-p.rot); g.translate(-p.x, -p.y);
+        g.lineJoin = "round"; g.shadowColor = p.color; g.shadowBlur = 18;
+        g.lineWidth = 5; g.beginPath(); p.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+        g.lineWidth = 1.6; g.strokeStyle = "#fff"; g.stroke();
+      }
+      g.restore();
+      return true;
+    });
+    if (this.parts.length) requestAnimationFrame(t2 => this.tick(t2));
+    else { this.running = false; g.clearRect(0, 0, this.W, this.H); }
+  }
+};
+
+function rel(el) {
+  const W = $("#canvas").getBoundingClientRect(), r = el.getBoundingClientRect();
+  return { x: r.left - W.left, y: r.top - W.top, w: r.width, h: r.height, cx: r.left - W.left + r.width / 2, cy: r.top - W.top + r.height / 2 };
+}
+function boltPts(x1, y1, x2, y2) {
+  const pts = [[x1, y1]], n = 9;
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    pts.push([x1 + (x2 - x1) * t + rnd(-8, 8), y1 + (y2 - y1) * t + rnd(-12, 12)]);
+  }
+  pts.push([x2, y2]);
+  return pts;
+}
+function burst(cx, cy, n, cols, { sp = [80, 300], life = [.7, 1.4], size = [1.5, 4], stars = .3, grav = 0 } = {}) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, Math.PI * 2), v = rnd(sp[0], sp[1]);
+    FX.add({ shape: Math.random() < stars ? "star" : "spark", x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 2.4, grav,
+      life: rnd(life[0], life[1]), size: rnd(size[0], size[1]), color: pick(cols), vr: rnd(-6, 6) });
+  }
+}
+function portal(kind, title, sub) {
+  const p = $("#portal");
+  clearTimeout(p._t);
+  p.className = "portal " + kind;
+  p.innerHTML = `<div class="pt">${title}<small>${esc(sub)}</small></div>`;
+  void p.offsetWidth;
+  p.classList.add("go");
+  p._t = setTimeout(() => { p.className = "portal"; }, 1300);
+}
+function pulseClass(el, cls, ms) {
+  if (!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), ms);
+}
+
+const ORANGE = ["#F97316", "#FB923C", "#F59E0B", "#FDBA74", "#FFFFFF"];
+const GOLD = ["#F59E0B", "#FBBF24", "#FDE68A", "#FFFFFF"];
+const PURPLE = ["#8B5CF6", "#A78BFA", "#EF4444", "#DDD6FE"];
+const BLUE = ["#3B82F6", "#60A5FA", "#BFDBFE", "#FFFFFF"];
+
+const FXMAP = {
+  open(st) {
+    SFX.play("open");
+    if (!fxOn) return;
+    const z = rel($("#zoneF")), cx = z.x + z.w * .5, cy = z.y + z.h * .55, R = Math.max(z.w, z.h);
+    portal("open", "異世界結界・展開", "傳送至 " + (st.F.name || "副函式"));
+    pulseClass($("#canvas"), "shake", 460);
+    setTimeout(() => {
+      FX.add({ shape: "ring", x: cx, y: cy, life: .9, r0: 10, r1: R * .7, color: "#F97316" });
+      FX.add({ shape: "ring", x: cx, y: cy, life: 1.25, r0: 4, r1: R * .45, color: "#F59E0B" });
+      burst(cx, cy, 70, ORANGE, { sp: [90, 340], life: [.8, 1.6] });
+      for (let i = 0; i < 28; i++) FX.add({ shape: "spark", x: rnd(z.x + 10, z.x + z.w - 10), y: z.y + z.h - rnd(0, 12),
+        vx: rnd(-12, 12), vy: rnd(-95, -40), life: rnd(1.2, 2.3), size: rnd(1.2, 2.6), color: pick(ORANGE) });
+    }, 380);
+  },
+  close() {
+    SFX.play("close");
+    if (!fxOn) return;
+    const zf = $("#zoneF"), z = rel(zf), cx = z.cx, cy = z.cy;
+    pulseClass(zf, "shatter", 820);
+    pulseClass($("#canvas"), "shake", 460);
+    for (let i = 0; i < 30; i++) {
+      const x = rnd(z.x + 8, z.x + z.w - 8), y = rnd(z.y + 8, z.y + z.h - 8), s = rnd(7, 22);
+      FX.add({ shape: "shard", x, y, poly: [[0, -s], [s * rnd(.4, .9), s * rnd(.2, .7)], [-s * rnd(.3, .8), s * rnd(.3, .6)]],
+        vx: (x - cx) * rnd(1.2, 2.6) + rnd(-40, 40), vy: rnd(-280, -90), grav: 760, vr: rnd(-9, 9), life: rnd(1, 1.5), color: "#F97316" });
+    }
+    $$("#varsF .var.dying").forEach(el => {
+      const r = rel(el);
+      for (let i = 0; i < 22; i++) FX.add({ shape: "dust", x: rnd(r.x, r.x + r.w), y: rnd(r.y, r.y + r.h), vx: rnd(-30, 30), vy: rnd(-70, -20),
+        size: rnd(2, 5), life: rnd(.9, 1.6), color: pick(["#94A3B8", "#CBD5E1", "#64748B"]) });
+    });
+  },
+  shadow() {
+    SFX.play("shadow");
+    if (!fxOn) return;
+    portal("shadow", "替身召喚！", "同名同姓的 b0 擋住了天上的本尊");
+    pulseClass($("#canvas"), "shake", 460);
+    setTimeout(() => {
+      const a = $('[data-key="F:b0"]'), b = $('[data-key="G:b0"]');
+      if (!a || !b) return;
+      const ra = rel(a), rb = rel(b);
+      for (let k = 0; k < 2; k++) FX.add({ shape: "bolt", x: 0, y: 0, pts: boltPts(ra.x, ra.cy, rb.x + rb.w, rb.cy), life: .55 + k * .2, color: "#8B5CF6" });
+      burst(rb.cx, rb.cy, 40, PURPLE, { sp: [60, 220] });
+      pulseClass(b, "slam", 700);
+    }, 450);
+  },
+  global() {
+    SFX.play("zap");
+    if (!fxOn) return;
+    const z = rel($("#zoneF")), b = $('[data-key="G:b0"]');
+    if (!b) return;
+    const rb = rel(b);
+    for (let k = 0; k < 2; k++) FX.add({ shape: "bolt", x: 0, y: 0, pts: boltPts(z.x + 8, z.cy, rb.x + rb.w, rb.cy), life: .5 + k * .25, color: "#3B82F6" });
+    burst(rb.cx, rb.cy, 45, BLUE, { sp: [70, 260] });
+    FX.add({ shape: "text", text: "天空被改寫！", x: rb.cx, y: rb.y + 10, vy: -20, life: 1.6, size: 17, color: "#9cc0ff" });
+    pulseClass($("#zoneG"), "zap", 820);
+  },
+  crystal() {
+    SFX.play("chime");
+    if (!fxOn) return;
+    const el = $("#varsS .var"); if (!el) return;
+    const r = rel(el);
+    burst(r.cx, r.cy, 36, GOLD, { sp: [50, 200], stars: .7 });
+    FX.add({ shape: "ring", x: r.cx, y: r.cy, life: 1, r0: 6, r1: 110, color: "#F59E0B" });
+    FX.add({ shape: "text", text: "存檔點建立", x: r.cx, y: r.y - 8, vy: -34, life: 1.7, size: 16, color: "#f0c050" });
+  },
+  save() {
+    SFX.play("save");
+    if (!fxOn) return;
+    const el = $("#varsS .var"); if (!el) return;
+    const r = rel(el);
+    for (let i = 0; i < 26; i++) FX.add({ shape: "star", x: rnd(r.x, r.x + r.w), y: rnd(r.y, r.y + r.h), vx: rnd(-20, 20), vy: rnd(-80, -25),
+      size: rnd(1.5, 3.2), life: rnd(1, 1.8), color: pick(GOLD), vr: rnd(-4, 4) });
+    FX.add({ shape: "text", text: "已存檔：a = " + st_val(el), x: r.cx, y: r.y - 8, vy: -30, life: 1.8, size: 16, color: "#f0c050" });
+  },
+  wake() {
+    SFX.play("wake");
+    if (!fxOn) return;
+    setTimeout(() => {
+      const el = $("#varsS .var"); if (!el) return;
+      const r = rel(el);
+      burst(r.cx, r.cy, 30, GOLD, { sp: [40, 170], stars: .7 });
+      FX.add({ shape: "text", text: "讀取存檔：a = " + st_val(el), x: r.cx, y: r.y - 8, vy: -30, life: 1.8, size: 16, color: "#f0c050" });
+    }, 500);
+  }
+};
+function st_val(el) { const v = el.querySelector(".vval"); return v ? v.textContent : ""; }
+
+function playFx(fx, st) {
+  if (activeTab !== "1" || (!fxOn && !sfxOn)) return;
+  FX.size();
+  let delay = 0;
+  fx.split(" ").forEach(name => {
+    const fn = FXMAP[name];
+    if (!fn) return;
+    setTimeout(() => { if (activeTab === "1") { FX.size(); fn(st); } }, delay);
+    delay += name === "open" ? 1000 : 320;
+  });
+}
+
+/* =========================================================
+   分頁 2：抓蟲實戰訓練
+   ========================================================= */
+const L = (t, o = {}) => Object.assign({ t }, o);
+const DECL_OPTS = ["int count = 0;", "static int count = 0;", "int count;", "static int count;"];
+
+const MISSIONS = {
+  A: {
+    key: "A", icon: "", accent: "#8B5CF6", title: "任務 A：破解「替身」陷阱", sub: "異世界打怪計分",
+    explain: [
+      "<code>total_score</code>：全域變數，就是公會大廳的<b>總分看板</b>，全服共用。",
+      "<code>forestBattle()</code>：森林戰鬥，勇者<b>打倒史萊姆</b>，總分 +50。",
+      "<code>caveBattle()</code>：洞窟戰鬥，勇者<b>擊敗哥布林</b>，總分 +100。",
+      "<code>main()</code>：依序出發到森林和洞窟，最後印出總分看板上的分數。",
+      "預期結果：50 + 100 = <b>150 分</b>。"
+    ],
+    story: "勇者在森林打倒史萊姆（+50 分）、在洞窟擊敗哥布林（+100 分），可是公會大廳的<b>總分看板</b>永遠顯示 0 分……八成是有「替身」在搞鬼！",
+    how: "點擊程式碼中你認為<b>多餘</b>的宣告行，就能把它移除（再點一次可以復原）。改好後按「編譯並執行」，目標是讓總分變成 <b>150</b>。",
+    init: () => ({ delG: false, delF: false, delC: false }),
+    lines: s => {
+      const del = (k, text) => L(text, { act: k, cls: s[k] ? "deleted" : "", note: s[k] ? "已移除（再點復原）" : "" });
+      return [
+        L("#include <stdio.h>"), L(""),
+        del("delG", "int total_score = 0;   // 全服共用的總分看板"),
+        L(""),
+        L("void forestBattle(void) {   // 森林：勇者打倒史萊姆"),
+        del("delF", "    int total_score = 0;"),
+        L("    total_score += 50;     // 打倒史萊姆 +50 分"),
+        L(R`    printf("Forest battle: +50\n");`),
+        L("}"), L(""),
+        L("void caveBattle(void) {     // 洞窟：勇者擊敗哥布林"),
+        del("delC", "    int total_score = 0;"),
+        L("    total_score += 100;    // 擊敗哥布林 +100 分"),
+        L(R`    printf("Cave battle: +100\n");`),
+        L("}"), L(""),
+        L("int main(void) {"),
+        L("    forestBattle();   // 出發去森林"),
+        L("    caveBattle();     // 出發去洞窟"),
+        L(R`    printf("Total score = %d\n", total_score);`),
+        L("    return 0;"),
+        L("}")
+      ];
+    },
+    q: "照<b>原始程式碼</b>執行，最後一行會印出什麼？",
+    opts: [
+      { t: "Total score = 0", ok: true, why: "答對！兩個戰鬥函式裡各自宣告了 <code>int total_score = 0;</code>，召喚出兩個<b>替身</b>。+50、+100 都加在替身身上，函式一結束替身就灰飛煙滅；main 讀的是天上本尊，從頭到尾都沒人碰過它，所以是 0。" },
+      { t: "Total score = 150", ok: false, why: "這是「你希望」的答案 。問題在函式裡那兩行 <code>int total_score = 0;</code>——它們不是在「設定」全域變數，而是<b>宣告了新的同名區域變數</b>（替身），加分全加到替身上了。" },
+      { t: "Total score = 100", ok: false, why: "不是「後面的蓋掉前面的」喔。兩個函式各有自己的替身，兩次加分都沒有碰到全域本尊。" },
+      { t: "編譯錯誤：total_score 重複宣告", ok: false, why: "不同作用域可以用同一個名字，這正是「遮蔽（Shadowing）」，編譯器<b>不會</b>報錯（gcc 加 <code>-Wshadow</code> 才會給警告）。這也是它危險的地方：安安靜靜地出錯。" }
+    ],
+    hints: [
+      "想想看：每個函式在加分時，「total_score」這個名字由內往外找，會先找到誰？",
+      "函式裡的 <code>int total_score = 0;</code> 前面有型別 <code>int</code>，代表這是一個<b>新的宣告</b>，不是賦值。",
+      "可以點的宣告行有 3 行：全域那行是本尊，main 要印它，可不能刪；另外兩行才是替身。"
+    ],
+    run: s => {
+      if (s.delG) {
+        return {
+          out: [{ t: "main.c: In function 'main':", c: "err" }, { t: "main.c: error: 'total_score' undeclared (first use in this function)", c: "err" }, { t: "編譯失敗，沒有產生執行檔。", c: "err" }],
+          status: "bad", msg: "<b>編譯失敗！</b>你把天上的創世神本尊刪掉了，main 要印的 <code>total_score</code> 已經不存在。全域那行要留著，該刪的是替身。"
+        };
+      }
+      const total = (s.delF ? 50 : 0) + (s.delC ? 100 : 0);
+      const out = [{ t: "Forest battle: +50" }, { t: "Cave battle: +100" }, { t: `Total score = ${total}`, c: total === 150 ? "ok" : "warn" }];
+      if (total === 150) return { out, status: "good", msg: "<b>總分正確：50 + 100 = 150！</b>兩個函式現在都找不到自己的 total_score，於是往外找到天上本尊，加分直接記在全服看板上。", badge: "替身全數驅逐！總分看板恢復正常" };
+      if (total === 0) return { out, status: "bad", msg: "還是 0……兩個替身都還在原地擋著本尊。" };
+      const left = s.delF ? "caveBattle()" : "forestBattle()";
+      return { out, status: "warn", msg: `抓到一隻替身了！現在總分是 ${total}，但 <code>${left}</code> 裡還躲著另一隻替身。` };
+    }
+  },
+
+  B: {
+    key: "B", icon: "", accent: "#F59E0B", title: "任務 B：static 異世界存檔點", sub: "抽卡保底計數器",
+    explain: [
+      "<code>drawCard()</code>：抽一張卡。計數器 <code>count</code> 加 1，印出這是第幾抽；累積到第 3 抽時觸發<b>保底 SSR</b>。",
+      "<code>main()</code>：連續呼叫 <code>drawCard()</code> 三次，也就是連抽三次。",
+      "預期結果：依序印出第 1、2、3 抽，第 3 抽觸發保底。"
+    ],
+    story: "轉蛋遊戲承諾「第 3 抽保底 SSR」！可是玩家連抽三次，系統每次都說「第 1 抽」，保底永遠不會觸發……客服電話已經被打爆了。",
+    how: "點擊黃框的變數宣告，從下拉選單切換<b>修飾詞與寫法</b>。改好後按「編譯並執行」，目標是依序印出第 1、2、3 抽並觸發保底。",
+    init: () => ({ decl: 0 }),
+    lines: s => [
+      L("#include <stdio.h>"), L(""),
+      L("void drawCard(void) {"),
+      L("", { sel: true, plain: "    int count = 0;   // 抽卡計數器" }),
+      L("    count++;"),
+      L(R`    printf("Draw #%d\n", count);`),
+      L("    if (count == 3) {"),
+      L(R`        printf("*** Pity reached! SSR get! ***\n");`),
+      L("    }"),
+      L("}"), L(""),
+      L("int main(void) {"),
+      L("    drawCard();"),
+      L("    drawCard();"),
+      L("    drawCard();"),
+      L("    return 0;"),
+      L("}")
+    ],
+    q: "照<b>原始程式碼</b>執行，三次 <code>drawCard()</code> 會印出什麼？",
+    opts: [
+      { t: "Draw #1\nDraw #1\nDraw #1", ok: true, why: "答對！<code>count</code> 是一般區域變數：每次呼叫都<b>重新生成</b>並設為 0，<code>count++</code> 後變 1，函式結束就灰飛煙滅。下次進來又是全新的 0，永遠只有第 1 抽。" },
+      { t: "Draw #1\nDraw #2\nDraw #3\n*** Pity reached! SSR get! ***", ok: false, why: "這是修好之後才會有的輸出。原始程式碼裡的 count 是一般區域變數，離開函式就被銷毀，上一次的數字不會保留下來。" },
+      { t: "Draw #0\nDraw #0\nDraw #0", ok: false, why: "<code>count++</code> 在 printf 之前執行，所以印出時已經是 1 了，不會是 0。" },
+      { t: "每次都是亂七八糟的垃圾值", ok: false, why: "原始程式有寫 <code>= 0</code> 初始化，所以每次都是可預測的 0 → 1，不是垃圾值。（但如果把 <code>= 0</code> 拿掉，就真的會變垃圾值喔！）" }
+    ],
+    hints: [
+      "問題不在「誰看得到 count」，而在「count <b>活多久</b>」。",
+      "回想速查卡：哪一種變數「離開結界不會銷毀，下次再來會繼承上次的數值」？",
+      "下拉選單裡有 4 種寫法，試試每一種，觀察輸出差在哪，尤其是「沒有寫 = 0」的兩種。"
+    ],
+    run: s => {
+      const d = s.decl;
+      if (d === 0) return {
+        out: [{ t: "Draw #1" }, { t: "Draw #1" }, { t: "Draw #1", c: "warn" }],
+        status: "bad", msg: "還是三次都第 1 抽。一般區域變數每次呼叫都重新生成、重設為 0，離開時又銷毀，記不住上一次。"
+      };
+      if (d === 1) return {
+        out: [{ t: "Draw #1" }, { t: "Draw #2" }, { t: "Draw #3" }, { t: "*** Pity reached! SSR get! ***", c: "ok" }],
+        status: "good", msg: "<b>保底成功！</b>加上 <code>static</code> 後，count 變成存檔水晶：初始化只做一次，離開函式不銷毀，每次呼叫都接著上次的值累加。而且它仍然只有 drawCard() 看得到，別的函式改不到它。",
+        badge: "存檔點啟動！保底 SSR 入手"
+      };
+      if (d === 2) {
+        const base = 21840 + Math.floor(Math.random() * 9000);
+        return {
+          out: [{ t: "main.c: In function 'drawCard':", c: "warn" }, { t: "main.c: warning: 'count' is used uninitialized", c: "warn" },
+            { t: `Draw #${base + 1}` }, { t: `Draw #${base - 377}` }, { t: `Draw #${base + 4096}` }],
+          status: "bad", msg: "<b>垃圾值！</b>一般區域變數沒給初值時，裡面裝的是記憶體裡上一個人留下的殘渣，這是<b>未定義行為</b>：每台電腦、每次執行的結果都可能不同。拿掉 <code>= 0</code> 不是解法喔。"
+        };
+      }
+      return {
+        out: [{ t: "Draw #1" }, { t: "Draw #2" }, { t: "Draw #3" }, { t: "*** Pity reached! SSR get! ***", c: "ok" }],
+        status: "good", msg: "<b>也成功了！</b><code>static</code> 變數沒寫初值時，C 會自動把它設為 0，所以結果正確。不過明確寫出 <code>= 0</code> 讓人一眼就看懂你的意圖，助教會更開心。",
+        badge: "存檔點啟動！保底 SSR 入手"
+      };
+    }
+  },
+
+  C: {
+    key: "C", icon: "", accent: "#3B82F6", title: "任務 C：全域變數瘦身", sub: "拯救互相打架的迴圈",
+    explain: [
+      "<code>i</code>：放在全域的迴圈計數器，兩個函式都在用它。",
+      "<code>printStars()</code>：用迴圈印出一排 5 顆星星。",
+      "<code>main()</code>：用迴圈呼叫 <code>printStars()</code> 3 次，最後印出 Done!。",
+      "預期結果：<b>3 排</b>、每排 5 顆星星。"
+    ],
+    story: "魔法師想在天空畫出 3 排、每排 5 顆星星的陣法，結果只畫出 1 排就收工了。原來兩個迴圈共用了同一個全域計數器 <code>i</code>，在天上打成一團……",
+    how: "點擊全域的 <code>int i;</code> 可以移除它；點擊函式裡的「+」虛線行，可以在那個函式內宣告自己的 <code>int i;</code>。目標是印出 3 排 × 5 顆星，並消除全域變數污染。",
+    init: () => ({ delG: false, addS: false, addM: false }),
+    lines: s => {
+      const slot = k => s[k]
+        ? L("    int i;   // 自己的計數器", { act: k, cls: "added", note: "已宣告（再點移除）" })
+        : L("    + 點我在這裡宣告 int i;", { act: k, cls: "ghost", ghost: true });
+      return [
+        L("#include <stdio.h>"), L(""),
+        L("int i;   // 全域計數器（大家共用）", { act: "delG", cls: s.delG ? "deleted" : "", note: s.delG ? "已移除（再點復原）" : "" }),
+        L(""),
+        L("void printStars(void) {"),
+        slot("addS"),
+        L("    for (i = 0; i < 5; i++) {"),
+        L(R`        printf("*");`),
+        L("    }"),
+        L(R`    printf("\n");`),
+        L("}"), L(""),
+        L("int main(void) {"),
+        slot("addM"),
+        L("    for (i = 0; i < 3; i++) {"),
+        L("        printStars();"),
+        L("    }"),
+        L(R`    printf("Done!\n");`),
+        L("    return 0;"),
+        L("}")
+      ];
+    },
+    q: "照<b>原始程式碼</b>執行，畫面會印出什麼？",
+    opts: [
+      { t: "*****\nDone!", ok: true, why: "答對！main 的迴圈第一圈 i = 0，呼叫 printStars()；printStars 用的是<b>同一個全域 i</b>，跑完迴圈後 i 變成 5。回到 main 執行 <code>i++</code> → 6，檢查 <code>6 < 3</code> 不成立，迴圈結束。只印出 1 排。" },
+      { t: "*****\n*****\n*****\nDone!", ok: false, why: "這是作者「想要」的結果，但兩個迴圈共用同一個全域 i：printStars 跑完時 i 已經被改成 5，main 的迴圈就被打斷了。" },
+      { t: "無限迴圈，星星印不完", ok: false, why: "如果 printStars 把 i 改成比 3 小的數字才可能無限迴圈。這裡 i 被改成 5，反而讓 main 的迴圈<b>提早結束</b>。" },
+      { t: "***\n***\n***\nDone!", ok: false, why: "printStars 的迴圈條件是 <code>i < 5</code>，每排都是 5 顆；問題出在「排數」，不是「每排幾顆」。" }
+    ],
+    hints: [
+      "用紙筆追蹤 i：main 第一圈呼叫 printStars() 之前 i 是多少？之後是多少？",
+      "兩個迴圈各自需要一個計數器，它們應該<b>互不干擾</b>。計數器該屬於誰？",
+      "理想狀態：天空裡不需要 i，兩個函式各自擁有自己的 i。（只做一半會發生什麼事？可以試試看！）"
+    ],
+    run: s => {
+      const g = !s.delG;
+      const errs = [];
+      if (!g && !s.addS) errs.push("printStars");
+      if (!g && !s.addM) errs.push("main");
+      if (errs.length) {
+        const out = [];
+        errs.forEach(fn => {
+          out.push({ t: `main.c: In function '${fn}':`, c: "err" });
+          out.push({ t: "main.c: error: 'i' undeclared (first use in this function)", c: "err" });
+        });
+        out.push({ t: "編譯失敗，沒有產生執行檔。", c: "err" });
+        return { out, status: "bad", msg: `<b>編譯失敗！</b>全域的 i 已經刪掉了，但 <code>${errs.join("()</code> 和 <code>")}()</code> 裡還沒有宣告自己的 i，它往外找也找不到任何 i。` };
+      }
+      if (!s.addS && !s.addM) return {
+        out: [{ t: "*****" }, { t: "Done!", c: "warn" }],
+        status: "bad", msg: "還是只有 1 排。兩個迴圈依然共用天上同一個 i，互相打架。"
+      };
+      const good = [{ t: "*****" }, { t: "*****" }, { t: "*****" }, { t: "Done!", c: "ok" }];
+      if (!g && s.addS && s.addM) return {
+        out: good, status: "good",
+        msg: "<b>完美！</b>天空裡不再有 i，main 和 printStars 各自擁有自己的計數器，互不干擾，3 排 × 5 顆星星全部到齊。（加分：C99 也可以寫成 <code>for (int i = 0; ...)</code>，讓 i 只活在迴圈裡。）",
+        badge: "已消除全域變數污染！"
+      };
+      const who = (s.addS && s.addM) ? "兩個函式裡的 i" : (s.addS ? "printStars() 裡的 i" : "main() 裡的 i");
+      return {
+        out: good, status: "warn",
+        msg: `<b>輸出對了，但還沒完全過關！</b>全域的 <code>int i;</code> 還留在天上，${who} 其實是一個<b>替身</b>，靠遮蔽才躲過干擾。助教一定會問：那行全域宣告還有存在的必要嗎？${(s.addS && s.addM) ? "" : "另外，還有一個函式在用天上的 i。"}`
+      };
+    }
+  }
+};
+
+const mState = {}, mProg = {};
+Object.keys(MISSIONS).forEach(k => { mState[k] = MISSIONS[k].init(); mProg[k] = { answered: false, correct: false, solved: false, hint: 0, pick: -1 }; });
+let curM = "A";
+
+function starterCode(k) {
+  const m = MISSIONS[k];
+  return m.lines(m.init()).filter(l => !l.ghost).map(l => l.sel ? l.plain : l.t).join("\n");
+}
+
+function renderPicker() { renderNav(); }
+
+function renderMCode() {
+  const m = MISSIONS[curM], s = mState[curM], unlocked = mProg[curM].answered;
+  const box = $("#mCode");
+  box.classList.toggle("locked", !unlocked);
+  let n = 0;
+  box.innerHTML = m.lines(s).map(Ln => {
+    const no = Ln.ghost ? "＋" : (++n);
+    let inner;
+    if (Ln.sel) {
+      inner = `    <select class="decl-sel" ${unlocked ? "" : "disabled"} aria-label="切換宣告寫法">${DECL_OPTS.map((o, k) => `<option value="${k}" ${k === s.decl ? "selected" : ""}>${esc(o)}</option>`).join("")}</select><span class="tk-com">   // 抽卡計數器</span>`;
+    } else {
+      inner = Ln.ghost ? esc(Ln.t) : (hl(Ln.t) || " ");
+    }
+    const cls = ["ln"];
+    if (Ln.act || Ln.sel) cls.push("act");
+    if (Ln.cls) cls.push(Ln.cls);
+    return `<div class="${cls.join(" ")}" ${Ln.act ? `data-act="${Ln.act}"` : ""}><span class="no">${no}</span><span class="src">${inner}</span>${Ln.note ? `<span class="note">${Ln.note}</span>` : ""}</div>`;
+  }).join("");
+  const lock = $("#mLock");
+  lock.classList.toggle("unlocked", unlocked);
+  lock.innerHTML = unlocked ? "修改模式已解鎖：點擊 ✎ 標記的行來修改程式碼" : "目前是唯讀模式：先在右邊完成「第 1 步」預測輸出";
+}
+
+$("#mCode").addEventListener("click", e => {
+  const ln = e.target.closest(".ln.act");
+  if (!ln) return;
+  if (!mProg[curM].answered) { toast("先完成第 1 步的預測，再來動手改程式喔！"); return; }
+  const act = ln.dataset.act;
+  if (!act) return; // select 行交給 change 事件
+  mState[curM][act] = !mState[curM][act];
+  renderMCode();
+  markDirty();
+});
+$("#mCode").addEventListener("change", e => {
+  if (!e.target.matches(".decl-sel")) return;
+  mState[curM].decl = +e.target.value;
+  renderMCode();
+  markDirty();
+});
+
+function markDirty() {
+  $("#mOut").innerHTML = `<span class="prompt">$ 程式碼已修改，按「編譯並執行」看看結果…</span>`;
+  $("#mRunFb").className = "fb";
+  $("#mBadge").className = "badge";
+  $("#mNext").innerHTML = "";
+}
+function showNextLevel() {
+  const keys = Object.keys(MISSIONS), i = keys.indexOf(curM), nk = keys[i + 1];
+  $("#mNext").innerHTML = nk
+    ? `<button class="act-btn primary" data-next="${nk}">下一關：${MISSIONS[nk].title}</button>`
+    : `<button class="act-btn primary" data-next="exam">前往第三章：助教抽考輪盤</button>`;
+}
+$("#mNext").addEventListener("click", e => {
+  const b = e.target.closest("[data-next]");
+  if (!b) return;
+  if (b.dataset.next === "exam") goTab("3");
+  else { curM = b.dataset.next; renderMission(); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+function renderQuiz() {
+  const m = MISSIONS[curM], p = mProg[curM];
+  $("#mQ").innerHTML = m.q;
+  $("#mOpts").innerHTML = m.opts.map((o, i) => {
+    let cls = "opt";
+    if (p.answered) { if (o.ok) cls += " right"; else if (i === p.pick) cls += " wrong"; }
+    return `<button class="${cls}" data-i="${i}" ${p.answered ? "disabled" : ""}><pre>${esc(o.t)}</pre></button>`;
+  }).join("");
+  const fb = $("#mQfb");
+  if (p.answered) {
+    const o = m.opts[p.pick];
+    fb.className = "fb show " + (o.ok ? "good" : "bad");
+    fb.innerHTML = (o.ok ? "" : "<b>不是這個喔。</b>") + o.why + (o.ok ? "" : `<br><br>正確答案是綠框那個：` + m.opts.find(x => x.ok).why.replace(/^答對！/, ""));
+  } else {
+    fb.className = "fb";
+  }
+}
+$("#mOpts").addEventListener("click", e => {
+  const b = e.target.closest(".opt");
+  if (!b || mProg[curM].answered) return;
+  const p = mProg[curM];
+  p.answered = true;
+  p.pick = +b.dataset.i;
+  p.correct = !!MISSIONS[curM].opts[p.pick].ok;
+  renderQuiz();
+  renderMCode();
+  $("#step2Card").classList.remove("locked");
+  renderPicker();
+  toast(p.correct ? "預測正確！第 2 步已解鎖" : "看完解析了嗎？第 2 步已解鎖，動手修 Bug 吧！");
+});
+
+let runTimers = [];
+$("#mRun").addEventListener("click", () => {
+  if (!mProg[curM].answered) { toast("先完成第 1 步！"); return; }
+  runTimers.forEach(clearTimeout); runTimers = [];
+  const k = curM;
+  const res = MISSIONS[k].run(mState[k]);
+  const out = $("#mOut");
+  out.innerHTML = `<span class="prompt">$ gcc main.c -o main && ./main</span>\n`;
+  $("#mRunFb").className = "fb";
+  $("#mBadge").className = "badge";
+  $("#mRun").disabled = true;
+  res.out.forEach((o, i) => {
+    runTimers.push(setTimeout(() => {
+      out.insertAdjacentHTML("beforeend", `<span class="new ${o.c || ""}">${esc(o.t)}</span>\n`);
+    }, 260 + i * 220));
+  });
+  runTimers.push(setTimeout(() => {
+    $("#mRun").disabled = false;
+    if (curM !== k) return;
+    const fb = $("#mRunFb");
+    fb.className = "fb show " + res.status;
+    fb.innerHTML = res.msg;
+    if (res.badge) {
+      const bd = $("#mBadge");
+      bd.textContent = res.badge;
+      bd.className = "badge show";
+      mProg[k].solved = true;
+      renderPicker();
+      showNextLevel();
+    }
+  }, 360 + res.out.length * 220));
+});
+
+$("#mResetCode").addEventListener("click", () => {
+  mState[curM] = MISSIONS[curM].init();
+  renderMCode();
+  markDirty();
+  toast("程式碼已還原成原始版本");
+});
+
+$("#mHint").addEventListener("click", () => {
+  const m = MISSIONS[curM], p = mProg[curM];
+  if (p.hint >= m.hints.length) { toast("提示已經全部給你了，加油！"); return; }
+  p.hint++;
+  renderHints();
+});
+function renderHints() {
+  const m = MISSIONS[curM], p = mProg[curM];
+  $("#mHints").innerHTML = m.hints.slice(0, p.hint).map((h, i) => `<div>提示 ${i + 1}／${m.hints.length}：${h}</div>`).join("");
+}
+
+function renderMission() {
+  runTimers.forEach(clearTimeout); runTimers = [];
+  $("#mRun").disabled = false;
+  const m = MISSIONS[curM], p = mProg[curM];
+  renderPicker();
+  const story = $("#mStory");
+  story.style.setProperty("--accent", m.accent);
+  story.innerHTML = `<b>${m.title}｜${m.sub}</b><br>${m.story}
+    <div class="explain"><div class="ex-h">程式說明</div><ul>${m.explain.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  $("#mHow").innerHTML = m.how;
+  $("#step2Card").classList.toggle("locked", !p.answered);
+  renderQuiz();
+  renderMCode();
+  markDirty();
+  if (p.solved) {
+    $("#mRunFb").className = "fb show good";
+    $("#mRunFb").innerHTML = "這一關你已經修好了！想再練一次可以按「還原程式碼」。";
+    showNextLevel();
+  }
+  renderHints();
+}
+
+/* =========================================================
+   分頁 3：助教抽考輪盤
+   ========================================================= */
+const EXAM = {
+  A: {
+    checks: [
+      "指出是哪幾行造成「替身」，並說明它們為什麼會遮蔽全域變數。",
+      "說明 <code>total_score += 50;</code> 實際改到的是哪一個 total_score，函式結束後它去了哪裡。",
+      "解釋 main 印出 0 的原因：main 讀到的是哪一個 total_score？",
+      "說明你的修改原則：讓函式使用全域本尊，而不是自己再生一個。",
+      "改完後預測輸出，並說出計算過程。"
+    ],
+    tip: "助教可能追問：「如果編譯器不會報錯，你要怎麼在大程式裡發現替身？」（提示：編譯器警告選項、命名習慣）"
+  },
+  B: {
+    checks: [
+      "說明一般區域變數的生命週期：每次呼叫都重新生成，離開函式就銷毀。",
+      "說明加上哪個關鍵字後，變數的「生命週期」改變，但「作用域」不變。",
+      "說明初始化那一行在第 2、3 次呼叫時還會不會生效。",
+      "比較：改用全域變數也能計數，為什麼這裡 static 比較好？（隱私、不怕被其他函式亂改）",
+      "預測三次呼叫的完整輸出，包含保底訊息在第幾次出現。"
+    ],
+    tip: "助教可能追問：「如果把初值拿掉，一般區域變數和 static 變數的結果有什麼不同？」"
+  },
+  C: {
+    checks: [
+      "逐步追蹤 i：main 第一圈進入 printStars() 之前、之後，i 分別是多少？",
+      "說明為什麼只印 1 排就結束（回到 main 檢查迴圈條件時，i 是多少）。",
+      "用自己的話解釋「全域變數污染」：多個函式共用同一個名字會互相干擾。",
+      "說明修改原則：計數器應該屬於誰、要宣告在哪一對 { } 裡面。",
+      "加分：比較把宣告寫進 for 括號裡（C99 寫法）有什麼好處。"
+    ],
+    tip: "助教可能追問：「如果只在 printStars 裡加宣告、全域那行不刪，結果會對嗎？這樣算修好了嗎？」"
+  }
+};
+const WHEEL_ORDER = ["A", "B", "C", "A", "B", "C"]; // 每格 60°
+let wheelRot = 0, spinning = false, examPick = null;
+const examChecked = { A: new Set(), B: new Set(), C: new Set() };
+
+$("#wheel").innerHTML = WHEEL_ORDER.map((k, i) =>
+  `<div class="wl" style="transform:rotate(${i * 60 + 30}deg)"><span>任務 ${k}</span></div>`).join("");
+
+function renderManual() {
+  $("#manualBtns").innerHTML = Object.values(MISSIONS).map(m =>
+    `<button class="btn ${examPick === m.key ? "on" : ""}" data-k="${m.key}" style="--accent:${m.accent}">${m.icon} 任務 ${m.key}</button>`).join("");
+}
+$("#manualBtns").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || spinning) return;
+  showExam(b.dataset.k, false);
+});
+
+$("#spinBtn").addEventListener("click", () => {
+  if (spinning) return;
+  spinning = true;
+  $("#spinBtn").disabled = true;
+  $("#picked").classList.remove("pop");
+  $("#picked").textContent = "命運之輪轉動中……";
+  const slot = Math.floor(Math.random() * 6);
+  const center = slot * 60 + 30;
+  const jitter = Math.random() * 36 - 18;
+  const target = ((360 - center + jitter) % 360 + 360) % 360;
+  const cur = ((wheelRot % 360) + 360) % 360;
+  const delta = ((target - cur) % 360 + 360) % 360;
+  wheelRot += 360 * 5 + delta;
+  $("#wheel").style.transform = `rotate(${wheelRot}deg)`;
+  setTimeout(() => {
+    spinning = false;
+    $("#spinBtn").disabled = false;
+    showExam(WHEEL_ORDER[slot], true);
+  }, 4350);
+});
+
+function showExam(k, fromWheel) {
+  examPick = k;
+  const m = MISSIONS[k], e = EXAM[k];
+  renderManual();
+  const pk = $("#picked");
+  pk.innerHTML = fromWheel ? `抽中了：<span style="color:${m.accent}">${m.icon} ${m.title}</span>` : `目前練習：<span style="color:${m.accent}">${m.icon} ${m.title}</span>`;
+  pk.classList.remove("pop"); void pk.offsetWidth; pk.classList.add("pop");
+  $("#examEmpty").style.display = "none";
+  $("#examBody").style.display = "block";
+  $("#exIcon").textContent = m.icon;
+  $("#exTitle").textContent = m.title;
+  $("#exSub").innerHTML = m.sub + "｜" + m.story;
+  const code = starterCode(k);
+  $("#exCode").innerHTML = code.split("\n").map((l, i) => `<div class="ln"><span class="no">${i + 1}</span><span class="src">${hl(l) || " "}</span></div>`).join("");
+  $("#exChecks").innerHTML = e.checks.map((c, i) =>
+    `<li data-i="${i}" class="${examChecked[k].has(i) ? "done" : ""}"><span class="box">✓</span><span>${c}</span></li>`).join("");
+  $("#exTip").innerHTML = e.tip;
+}
+$("#exChecks").addEventListener("click", e => {
+  const li = e.target.closest("li");
+  if (!li || !examPick) return;
+  const i = +li.dataset.i, set = examChecked[examPick];
+  if (set.has(i)) set.delete(i); else set.add(i);
+  li.classList.toggle("done");
+  if (set.size === EXAM[examPick].checks.length) toast("五個重點都講到了，助教點頭中！");
+});
+$("#copyBtn").addEventListener("click", async () => {
+  if (!examPick) return;
+  const ok = await copyText(starterCode(examPick));
+  toast(ok ? "已複製！打開你的 Compiler 貼上吧" : "複製失敗，請手動選取程式碼複製");
+});
+
+// 5 分鐘計時器
+let tLeft = 300, tTimer = null;
+function renderClock() {
+  const mm = String(Math.floor(tLeft / 60)).padStart(2, "0"), ss = String(tLeft % 60).padStart(2, "0");
+  const c = $("#clock");
+  c.textContent = tLeft === 0 ? "時間到" : `${mm}:${ss}`;
+  c.classList.toggle("low", tLeft <= 30 && tLeft > 0);
+}
+$("#tStart").addEventListener("click", () => {
+  if (tTimer) { clearInterval(tTimer); tTimer = null; $("#tStart").textContent = "繼續"; return; }
+  if (tLeft === 0) tLeft = 300;
+  $("#tStart").textContent = "暫停";
+  tTimer = setInterval(() => {
+    tLeft--;
+    renderClock();
+    if (tLeft <= 0) { clearInterval(tTimer); tTimer = null; $("#tStart").textContent = "開始"; toast("5 分鐘到！停下鍵盤，跟助教報告吧"); }
+  }, 1000);
+});
+$("#tReset").addEventListener("click", () => {
+  clearInterval(tTimer); tTimer = null; tLeft = 300;
+  $("#tStart").textContent = "開始";
+  renderClock();
+});
+
+/* =========================================================
+   初始化
+   ========================================================= */
+{
+  const setHH = () => document.documentElement.style.setProperty("--hh", $("header.top").offsetHeight + "px");
+  setHH();
+  window.addEventListener("resize", setHH);
+}
+
+/* ===== 歡迎頁 ===== */
+{
+  const w = $("#welcome");
+  $("#embers").innerHTML = Array.from({ length: 38 }, () => {
+    const sz = rnd(2, 4.5).toFixed(1);
+    return `<span style="left:${rnd(0, 100).toFixed(1)}%;width:${sz}px;height:${sz}px;animation-duration:${rnd(6, 13).toFixed(1)}s;animation-delay:-${rnd(0, 13).toFixed(1)}s;--dx:${rnd(-80, 80).toFixed(0)}px"></span>`;
+  }).join("");
+  document.body.classList.add("welcoming");
+  const enterWorld = () => {
+    if (!document.getElementById("welcome") || w.classList.contains("leaving")) return;
+    SFX.play("open");
+    w.classList.add("leaving");
+    setTimeout(() => {
+      w.remove();
+      document.body.classList.remove("welcoming");
+      $("#btnNext").focus({ preventScroll: true });
+    }, fxOn ? 900 : 0);
+  };
+  $("#wEnter").addEventListener("click", enterWorld);
+  document.addEventListener("keydown", e => {
+    if (!document.getElementById("welcome")) return;
+    if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); enterWorld(); }
+  });
+  setTimeout(() => $("#wEnter").focus({ preventScroll: true }), 60);
+}
+
+renderFxBtns();
+renderScriptBtns();
+renderSim();
+renderMission();
+renderManual();
+renderClock();
+</script>
+</body>
+</html>
